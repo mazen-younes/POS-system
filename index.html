@@ -1,1493 +1,487 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OLIVIA COFFEE | POS System v3.0</title>
-    
-    <!-- Google Fonts -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>OLIVIA COFFEE · POS v3.0</title>
+
+    <!-- Fonts & Libraries -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
-    
-    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-    
-    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    
-    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- Your CSS -->
+    <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-    <!-- Main Layout -->
-    <div class="container-fluid p-0 d-flex h-100 pos-layout">
-        
-        <!-- Left Sidebar (Navigation) -->
-        <nav class="sidebar d-flex flex-column p-2 glass-panel" id="mainSidebar">
-            <!-- Sidebar Toggle Button -->
-            <button class="btn btn-sm rounded-circle p-1 mb-2 align-self-end sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar" style="width: 38px; height: 38px; flex-shrink: 0;">
-                <i class="bi bi-chevron-left"></i>
-            </button>
-            
-            <div class="logo-area text-center mb-4 mt-1">
-                <div class="logo-icon mb-1">
-                    <i class="bi bi-cup-hot-fill fs-2"></i>
+<!-- ============================================================
+     MAIN LAYOUT
+     ============================================================ -->
+<div class="container-fluid p-0 d-flex h-100 pos-layout">
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar d-flex flex-column p-2 glass-panel" id="mainSidebar">
+        <button class="btn btn-sm rounded-circle p-1 mb-2 align-self-end sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar" style="width:38px;height:38px;flex-shrink:0;">
+            <i class="bi bi-chevron-left"></i>
+        </button>
+        <div class="logo-area text-center mb-4 mt-1">
+            <div class="logo-icon mb-1"><i class="bi bi-cup-hot-fill fs-2"></i></div>
+            <h3 class="brand-name fs-4 mb-0">OLIVIA</h3>
+            <span class="brand-location small">COFFEE LOUNGE</span>
+        </div>
+        <ul class="nav nav-pills flex-column mb-auto gap-1" id="mainNav">
+            <li class="nav-item"><a href="#" class="nav-link" data-target="view-dashboard"><i class="bi bi-grid-fill me-2"></i><span class="nav-text">Dashboard</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link active" data-target="view-new-order"><i class="bi bi-plus-circle-fill me-2"></i><span class="nav-text">New Order</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link" data-target="view-orders" id="ordersNavLink"><i class="bi bi-receipt me-2"></i><span class="nav-text">Orders</span><span class="badge bg-danger rounded-pill ms-1" id="activeOrdersBadge" style="display:none;font-size:0.6rem;">0</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link" data-target="view-products"><i class="bi bi-box-seam-fill me-2"></i><span class="nav-text">Products</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link" data-target="view-categories"><i class="bi bi-tags-fill me-2"></i><span class="nav-text">Categories</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link" data-target="view-purchases"><i class="bi bi-cart-plus-fill me-2"></i><span class="nav-text">Purchases</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link" data-target="view-reports"><i class="bi bi-graph-up-arrow me-2"></i><span class="nav-text">Analytics</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link" data-target="view-settings"><i class="bi bi-gear-fill me-2"></i><span class="nav-text">Settings</span></a></li>
+        </ul>
+        <div class="mt-auto d-flex flex-column gap-2 mb-2 user-profile-area glass-panel-inner p-2 rounded-3 text-center">
+            <div class="small fw-bold"><i class="bi bi-person-circle fs-5 d-block mb-1 text-olive"></i> <span class="nav-text">Admin</span></div>
+            <div class="d-flex justify-content-center gap-2"><span class="badge bg-olive bg-opacity-10 text-olive">Online</span></div>
+        </div>
+    </nav>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="content-wrapper flex-grow-1 d-flex overflow-hidden" id="contentWrapper">
+
+        <!-- Mobile Top Bar -->
+        <div class="mobile-top-bar d-md-none p-2 glass-panel" style="position:sticky;top:0;z-index:100;width:100%;">
+            <button class="btn btn-outline-secondary rounded-circle btn-sm p-2 d-flex align-items-center justify-content-center" id="mobileSidebarToggle" style="width:36px;height:36px;"><i class="bi bi-list fs-5"></i></button>
+            <span class="fw-bold ms-2">OLIVIA COFFEE</span>
+        </div>
+
+        <!-- ============================================================
+             VIEW: NEW ORDER
+             ============================================================ -->
+        <div id="view-new-order" class="view-section w-100 h-100 d-flex fade-in flex-column flex-lg-row">
+            <!-- Main Content -->
+            <main class="main-content flex-grow-1 p-3 d-flex flex-column overflow-hidden">
+                <header class="top-bar d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <div class="search-bar position-relative flex-grow-1" style="min-width:150px;">
+                        <i class="bi bi-search position-absolute search-icon"></i>
+                        <input type="text" id="searchInput" class="form-control rounded-pill ps-5 glass-input" placeholder="Search product...">
+                    </div>
+                    <div class="d-flex gap-2 align-items-center flex-wrap">
+                        <button class="btn btn-outline-secondary rounded-pill btn-sm d-flex align-items-center gap-1" id="clearSearchBtn"><i class="bi bi-x-circle"></i> <span class="d-none d-sm-inline">Clear</span></button>
+                        <div class="vr mx-1 d-none d-sm-block"></div>
+                        <button class="btn btn-outline-dark rounded-circle btn-sm p-2 d-flex align-items-center justify-content-center theme-toggle" id="darkModeToggle" style="width:32px;height:32px;"><i class="bi bi-moon-fill"></i></button>
+                        <button class="btn btn-outline-dark rounded-circle btn-sm p-2 d-flex align-items-center justify-content-center" id="fullscreenToggle" style="width:32px;height:32px;"><i class="bi bi-arrows-fullscreen"></i></button>
+                    </div>
+                </header>
+
+                <section class="categories-section mb-3"><div class="categories-wrapper" id="categoryContainer"></div></section>
+                <section class="products-section flex-grow-1 overflow-auto pe-2 pb-2 custom-scrollbar">
+                    <div class="row g-3" id="productsGrid"></div>
+                </section>
+            </main>
+
+            <!-- Cart Sidebar -->
+            <aside class="cart-sidebar d-flex flex-column p-3 glass-panel border-start-0">
+                <div class="cart-header mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="m-0 fw-bold header-title">Current Order</h5>
+                        <span class="badge rounded-pill bg-olive fs-6 shadow-sm" id="orderNumber">#001</span>
+                    </div>
+                    <div class="order-info text-muted small d-flex justify-content-between align-items-center p-2 rounded-3 glass-panel-inner mb-3 flex-wrap">
+                        <div><div class="fw-bold text-dark"><i class="bi bi-calendar3"></i> <span id="currentDate">--</span></div><div><i class="bi bi-clock"></i> <span id="currentTime">--</span></div></div>
+                        <div class="text-end">
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle py-1 px-2 fw-bold" type="button" data-bs-toggle="dropdown" id="tableDropdownBtn"><i class="bi bi-shop"></i> Table <span id="selectedTableDisplay">56</span></button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0" id="tableSelectMenu"></ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="order-type-toggle d-flex p-1 bg-light rounded-pill">
+                        <button class="btn btn-sm flex-fill rounded-pill active fw-bold border-0 type-btn" id="btnDineIn">Dine In</button>
+                        <button class="btn btn-sm flex-fill rounded-pill fw-bold border-0 type-btn text-muted" id="btnTakeAway">Take Away</button>
+                    </div>
                 </div>
-                <h3 class="brand-name fs-4 mb-0">OLIVIA</h3>
-                <span class="brand-location small">COFFEE LOUNGE</span>
-            </div>
-            
-            <ul class="nav nav-pills flex-column mb-auto gap-1" id="mainNav">
-                <li class="nav-item">
-                    <a href="#" class="nav-link" data-target="view-dashboard">
-                        <i class="bi bi-grid-fill me-2"></i><span class="nav-text">Dashboard</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link active" data-target="view-new-order">
-                        <i class="bi bi-plus-circle-fill me-2"></i><span class="nav-text">New Order</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link" data-target="view-orders" id="ordersNavLink">
-                        <i class="bi bi-receipt me-2"></i><span class="nav-text">Orders</span>
-                        <span class="badge bg-danger rounded-pill ms-1" id="activeOrdersBadge" style="display:none; font-size:0.6rem;">0</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link" data-target="view-products">
-                        <i class="bi bi-box-seam-fill me-2"></i><span class="nav-text">Products</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link" data-target="view-categories">
-                        <i class="bi bi-tags-fill me-2"></i><span class="nav-text">Categories</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link" data-target="view-purchases">
-                        <i class="bi bi-cart-plus-fill me-2"></i><span class="nav-text">Purchases</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link" data-target="view-reports">
-                        <i class="bi bi-graph-up-arrow me-2"></i><span class="nav-text">Analytics</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link" data-target="view-settings">
-                        <i class="bi bi-gear-fill me-2"></i><span class="nav-text">Settings</span>
-                    </a>
-                </li>
-            </ul>
-            
-            <div class="mt-auto d-flex flex-column gap-2 mb-2 user-profile-area glass-panel-inner p-2 rounded-3 text-center">
-                <div class="small fw-bold">
-                    <i class="bi bi-person-circle fs-5 d-block mb-1 text-olive"></i> <span class="nav-text">Admin</span>
+
+                <div class="cart-items flex-grow-1 overflow-auto mb-3 pe-1 custom-scrollbar" id="cartItemsList">
+                    <div class="text-center text-muted mt-5 empty-cart-msg"><i class="bi bi-cart-x fs-1 d-block mb-2 opacity-50"></i><p class="mb-0 fw-medium">Your cart is empty</p></div>
                 </div>
-                <div class="d-flex justify-content-center gap-2">
-                    <span class="badge bg-olive bg-opacity-10 text-olive">Online</span>
+
+                <div class="cart-summary p-3 rounded-4 shadow-sm glass-panel-inner mt-auto">
+                    <div class="d-flex justify-content-between mb-2 align-items-center"><span class="fs-5 fw-bold text-dark">Total (USD)</span><span class="fs-4 fw-bold total-highlight" id="grandTotalAmount">$0</span></div>
+                    <div class="d-flex justify-content-between mb-3 align-items-center"><span class="fs-6 fw-bold text-muted">Total (LBP)</span><span class="fs-5 fw-bold text-olive" id="grandTotalLBP">0 LBP</span></div>
+                    <div class="d-grid gap-2">
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-sm btn-outline-warning flex-fill fw-bold rounded-3" id="btnHoldOrder"><i class="bi bi-pause-fill"></i> <span class="d-none d-sm-inline">Hold</span></button>
+                            <button class="btn btn-sm btn-outline-secondary flex-fill fw-bold rounded-3" id="btnClearCart"><i class="bi bi-trash3-fill"></i> <span class="d-none d-sm-inline">Clear</span></button>
+                            <button class="btn btn-sm btn-outline-info flex-fill fw-bold rounded-3" id="btnPrintPreview"><i class="bi bi-printer-fill"></i> <span class="d-none d-sm-inline">Print</span></button>
+                        </div>
+                        <div class="d-flex gap-2 mt-1"><button class="btn btn-success flex-fill fw-bold py-2 rounded-3 shadow-sm btn-checkout" id="btnPayCash"><i class="bi bi-cash-stack"></i> Cash</button></div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- ============================================================
+             VIEW: DASHBOARD
+             ============================================================ -->
+        <div id="view-dashboard" class="view-section w-100 h-100 p-4 d-none overflow-auto custom-scrollbar fade-in">
+            <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+                <div><h3 class="fw-bold m-0 header-title">Overview</h3><p class="text-muted m-0 small">Today's quick performance glance.</p></div>
+                <button class="btn btn-olive btn-sm rounded-pill" onclick="location.reload()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-3 col-sm-6"><div class="stat-card p-4 rounded-4 glass-panel text-center"><div class="stat-icon bg-success bg-opacity-10 text-success mx-auto mb-3"><i class="bi bi-currency-dollar"></i></div><h6 class="text-muted fw-semibold mb-1">Today's Sales</h6><h3 class="fw-bold m-0 text-dark" id="dashTotalSales">$0</h3><small class="text-muted" id="dashSalesCount">0 orders</small></div></div>
+                <div class="col-md-3 col-sm-6"><div class="stat-card p-4 rounded-4 glass-panel text-center"><div class="stat-icon bg-olive bg-opacity-10 text-olive mx-auto mb-3"><i class="bi bi-receipt"></i></div><h6 class="text-muted fw-semibold mb-1">Orders Today</h6><h3 class="fw-bold m-0 text-dark" id="dashTotalOrders">0</h3><small class="text-muted">Total items: <span id="dashTotalItems">0</span></small></div></div>
+                <div class="col-md-3 col-sm-6"><div class="stat-card p-4 rounded-4 glass-panel text-center"><div class="stat-icon bg-danger bg-opacity-10 text-danger mx-auto mb-3"><i class="bi bi-cart-x"></i></div><h6 class="text-muted fw-semibold mb-1">Total Purchases (Today)</h6><h3 class="fw-bold m-0 text-dark" id="dashTotalPurchases">$0</h3><small class="text-muted" id="dashPurchasesCount">0 purchases</small></div></div>
+                <div class="col-md-3 col-sm-6"><div class="stat-card p-4 rounded-4 glass-panel text-center"><div class="stat-icon bg-warning bg-opacity-10 text-warning mx-auto mb-3"><i class="bi bi-cash-coin"></i></div><h6 class="text-muted fw-semibold mb-1">Net Profit (Today)</h6><h3 class="fw-bold m-0 text-dark" id="dashNetProfit">$0</h3><small class="text-muted" id="dashProfitMargin">Margin: 0%</small></div></div>
+            </div>
+            <div class="row g-3 mt-3"><div class="col-12"><div class="glass-panel rounded-4 p-3"><h6 class="fw-bold mb-3"><i class="bi bi-lightning-fill text-warning me-2"></i>Quick Actions</h6><div class="d-flex flex-wrap gap-2"><button class="btn btn-outline-olive rounded-pill btn-sm" onclick="navigateTo('view-new-order')"><i class="bi bi-plus-circle"></i> New Order</button><button class="btn btn-outline-olive rounded-pill btn-sm" onclick="navigateTo('view-orders')"><i class="bi bi-list-ul"></i> View Orders</button><button class="btn btn-outline-olive rounded-pill btn-sm" onclick="navigateTo('view-purchases')"><i class="bi bi-cart-plus"></i> Purchases</button><button class="btn btn-outline-olive rounded-pill btn-sm" onclick="navigateTo('view-reports')"><i class="bi bi-graph-up"></i> Analytics</button><button class="btn btn-outline-olive rounded-pill btn-sm" onclick="exportSalesReport()"><i class="bi bi-download"></i> Export Report</button></div></div></div></div>
+        </div>
+
+        <!-- ============================================================
+             VIEW: ORDERS
+             ============================================================ -->
+        <div id="view-orders" class="view-section w-100 h-100 p-4 d-none flex-column fade-in">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div><h3 class="fw-bold m-0 header-title">Order Management</h3><p class="text-muted m-0 small">View, edit, and manage all orders.</p></div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <div class="btn-group" role="group"><button class="btn btn-outline-secondary btn-sm rounded-pill active" id="btnShowAllOrders">All Orders</button><button class="btn btn-outline-warning btn-sm rounded-pill" id="btnShowActiveOrders"><i class="bi bi-clock-history"></i> Active <span class="badge bg-danger rounded-pill ms-1" id="activeOrdersFilterBadge">0</span></button></div>
+                    <button class="btn btn-outline-secondary btn-sm rounded-pill fw-medium" id="btnRefreshOrders"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+                    <button class="btn btn-danger btn-sm rounded-pill fw-medium" id="btnClearAllOrders"><i class="bi bi-trash3-fill"></i> Clear History</button>
                 </div>
             </div>
-        </nav>
-
-        <!-- Right Content Wrapper -->
-        <div class="content-wrapper flex-grow-1 d-flex overflow-hidden" id="contentWrapper">
-            
-            <!-- Mobile Sidebar Overlay -->
-            <div class="sidebar-overlay" id="sidebarOverlay"></div>
-            
-            <!-- Top Bar with Mobile Toggle -->
-            <div class="mobile-top-bar d-md-none p-2 glass-panel" style="position: sticky; top: 0; z-index: 100; width: 100%;">
-                <button class="btn btn-outline-secondary rounded-circle btn-sm p-2 d-flex align-items-center justify-content-center" id="mobileSidebarToggle" title="Toggle Sidebar" style="width: 36px; height: 36px;">
-                    <i class="bi bi-list fs-5"></i>
-                </button>
-                <span class="fw-bold ms-2">OLIVIA COFFEE</span>
+            <div class="table-responsive flex-grow-1 glass-panel rounded-4 p-0 data-table-container custom-scrollbar">
+                <table class="table table-hover align-middle mb-0 custom-table"><thead class="sticky-top"><tr><th>Time</th><th>Type</th><th>Table</th><th>Items</th><th>Total (USD)</th><th>Total (LBP)</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody id="ordersTableBody"></tbody></table>
+                <div id="noOrdersMessage" class="text-center text-muted mt-5 py-5 d-none"><i class="bi bi-receipt fs-1 d-block mb-3 opacity-50"></i><h5 class="fw-bold">No Orders Yet</h5><p>Orders will appear here once they are placed.</p></div>
             </div>
-            
-            <!-- VIEW: NEW ORDER -->
-            <div id="view-new-order" class="view-section w-100 h-100 d-flex fade-in flex-column flex-lg-row">
-                <!-- Center Area (Products & Search) -->
-                <main class="main-content flex-grow-1 p-3 d-flex flex-column overflow-hidden">
-                    <!-- Top Bar -->
-                    <header class="top-bar d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                        <div class="search-bar position-relative flex-grow-1" style="min-width: 150px;">
-                            <i class="bi bi-search position-absolute search-icon"></i>
-                            <input type="text" id="searchInput" class="form-control rounded-pill ps-5 glass-input" placeholder="Search product...">
-                        </div>
-                        <div class="d-flex gap-2 align-items-center flex-wrap">
-                            <button class="btn btn-outline-secondary rounded-pill btn-sm d-flex align-items-center gap-1" id="clearSearchBtn" title="Clear Search">
-                                <i class="bi bi-x-circle"></i> <span class="d-none d-sm-inline">Clear</span>
-                            </button>
-                            <div class="vr mx-1 d-none d-sm-block"></div>
-                            <button class="btn btn-outline-dark rounded-circle btn-sm p-2 d-flex align-items-center justify-content-center theme-toggle" id="darkModeToggle" title="Toggle Dark Mode" style="width: 32px; height: 32px;">
-                                <i class="bi bi-moon-fill"></i>
-                            </button>
-                            <button class="btn btn-outline-dark rounded-circle btn-sm p-2 d-flex align-items-center justify-content-center" id="fullscreenToggle" title="Toggle Fullscreen" style="width: 32px; height: 32px;">
-                                <i class="bi bi-arrows-fullscreen"></i>
-                            </button>
-                        </div>
-                    </header>
+        </div>
 
-                    <!-- Categories - Improved Grid Layout -->
-                    <section class="categories-section mb-3">
-                        <div class="categories-wrapper" id="categoryContainer">
-                            <!-- Category buttons injected via JS -->
-                        </div>
-                    </section>
+        <!-- ============================================================
+             VIEW: PRODUCTS
+             ============================================================ -->
+        <div id="view-products" class="view-section w-100 h-100 p-4 d-none flex-column fade-in">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div><h3 class="fw-bold m-0 header-title">Products Management</h3><p class="text-muted m-0 small">Add, edit, or remove menu items.</p></div>
+                <button class="btn btn-olive btn-sm rounded-pill fw-bold px-3 shadow-sm" onclick="openAddProductModal()"><i class="bi bi-plus-lg"></i> Add Product</button>
+            </div>
+            <div class="search-bar-container d-flex align-items-center mb-3 flex-wrap gap-2">
+                <div class="search-bar position-relative flex-grow-1" style="max-width:400px;"><i class="bi bi-search position-absolute search-icon" style="left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);"></i><input type="text" id="productsSearchInput" class="form-control rounded-pill ps-5 glass-input" placeholder="Search products by name or ID..."></div>
+                <button class="btn btn-outline-secondary rounded-pill btn-sm d-flex align-items-center gap-1" id="clearProductsSearch"><i class="bi bi-x-circle"></i> Clear</button>
+                <span class="badge bg-olive rounded-pill" id="productsCountBadge">0 products</span>
+            </div>
+            <div class="table-responsive flex-grow-1 glass-panel rounded-4 p-0 data-table-container custom-scrollbar">
+                <table class="table table-hover align-middle mb-0 custom-table"><thead class="sticky-top"><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Currency</th><th class="text-end">Actions</th></tr></thead><tbody id="productsTableBody"></tbody></table>
+                <div id="noProductsMessage" class="text-center text-muted mt-5 py-5 d-none"><i class="bi bi-box-seam fs-1 d-block mb-3 opacity-50"></i><h5 class="fw-bold">No Products Found</h5><p>Try adjusting your search or add a new product.</p></div>
+            </div>
+        </div>
 
-                    <!-- Products Grid -->
-                    <section class="products-section flex-grow-1 overflow-auto pe-2 pb-2 custom-scrollbar">
-                        <div class="row g-3" id="productsGrid">
-                            <!-- Product cards injected via JS -->
-                        </div>
-                    </section>
-                </main>
+        <!-- ============================================================
+             VIEW: CATEGORIES
+             ============================================================ -->
+        <div id="view-categories" class="view-section w-100 h-100 p-4 d-none flex-column fade-in">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div><h3 class="fw-bold m-0 header-title">Categories Management</h3><p class="text-muted m-0 small">Organize your menu into groups.</p></div>
+                <button class="btn btn-olive btn-sm rounded-pill fw-bold px-3 shadow-sm" onclick="openAddCategoryModal()"><i class="bi bi-plus-lg"></i> Add Category</button>
+            </div>
+            <div class="search-bar-container d-flex align-items-center mb-3 flex-wrap gap-2">
+                <div class="search-bar position-relative flex-grow-1" style="max-width:400px;"><i class="bi bi-search position-absolute search-icon" style="left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);"></i><input type="text" id="categoriesSearchInput" class="form-control rounded-pill ps-5 glass-input" placeholder="Search categories by name..."></div>
+                <button class="btn btn-outline-secondary rounded-pill btn-sm d-flex align-items-center gap-1" id="clearCategoriesSearch"><i class="bi bi-x-circle"></i> Clear</button>
+                <span class="badge bg-olive rounded-pill" id="categoriesCountBadge">0 categories</span>
+            </div>
+            <div class="table-responsive flex-grow-1 glass-panel rounded-4 p-0 data-table-container custom-scrollbar">
+                <table class="table table-hover align-middle mb-0 custom-table"><thead class="sticky-top"><tr><th>Category Name</th><th>Icon</th><th>Currency Type</th><th>Items Count</th><th class="text-end">Actions</th></tr></thead><tbody id="categoriesTableBody"></tbody></table>
+                <div id="noCategoriesMessage" class="text-center text-muted mt-5 py-5 d-none"><i class="bi bi-tags fs-1 d-block mb-3 opacity-50"></i><h5 class="fw-bold">No Categories Found</h5><p>Try adjusting your search or add a new category.</p></div>
+            </div>
+        </div>
 
-                <!-- Right Sidebar (Cart) -->
-                <aside class="cart-sidebar d-flex flex-column p-3 glass-panel border-start-0">
-                    <div class="cart-header mb-3">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h5 class="m-0 fw-bold header-title">Current Order</h5>
-                            <span class="badge rounded-pill bg-olive fs-6 shadow-sm" id="orderNumber">#001</span>
-                        </div>
-                        <div class="order-info text-muted small d-flex justify-content-between align-items-center p-2 rounded-3 glass-panel-inner mb-3 flex-wrap">
-                            <div>
-                                <div class="fw-bold text-dark"><i class="bi bi-calendar3"></i> <span id="currentDate">--</span></div>
-                                <div><i class="bi bi-clock"></i> <span id="currentTime">--</span></div>
-                            </div>
-                            <div class="text-end">
-                                <div class="dropdown">
-                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle py-1 px-2 fw-bold" type="button" data-bs-toggle="dropdown" id="tableDropdownBtn">
-                                        <i class="bi bi-shop"></i> Table <span id="selectedTableDisplay">56</span>
-                                    </button>
-                                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0" id="tableSelectMenu">
-                                        <!-- Tables generated via JS -->
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="order-type-toggle d-flex p-1 bg-light rounded-pill">
-                            <button class="btn btn-sm flex-fill rounded-pill active fw-bold border-0 type-btn" id="btnDineIn">Dine In</button>
-                            <button class="btn btn-sm flex-fill rounded-pill fw-bold border-0 type-btn text-muted" id="btnTakeAway">Take Away</button>
-                        </div>
+        <!-- ============================================================
+             VIEW: PURCHASES
+             ============================================================ -->
+        <div id="view-purchases" class="view-section w-100 h-100 p-4 d-none flex-column fade-in">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div><h3 class="fw-bold m-0 header-title">Purchase Management</h3><p class="text-muted m-0 small">Track all stock and supply purchases.</p></div>
+                <button class="btn btn-olive btn-sm rounded-pill fw-bold px-3 shadow-sm" onclick="openAddPurchaseModal()"><i class="bi bi-plus-lg"></i> Add Purchase</button>
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-3 col-sm-6"><div class="glass-panel p-3 rounded-4 text-center"><h6 class="text-muted fw-semibold small">Total Purchases</h6><h4 class="fw-bold m-0 text-olive" id="purchaseTotal">$0</h4><small class="text-muted" id="purchaseTotalLBP">0 LBP</small></div></div>
+                <div class="col-md-3 col-sm-6"><div class="glass-panel p-3 rounded-4 text-center"><h6 class="text-muted fw-semibold small">This Month</h6><h4 class="fw-bold m-0" id="purchaseMonthTotal">$0</h4><small class="text-muted" id="purchaseMonthCount">0 purchases</small></div></div>
+                <div class="col-md-3 col-sm-6"><div class="glass-panel p-3 rounded-4 text-center"><h6 class="text-muted fw-semibold small">Today</h6><h4 class="fw-bold m-0" id="purchaseTodayTotal">$0</h4><small class="text-muted" id="purchaseTodayCount">0 purchases</small></div></div>
+                <div class="col-md-3 col-sm-6"><div class="glass-panel p-3 rounded-4 text-center"><h6 class="text-muted fw-semibold small">Total Items</h6><h4 class="fw-bold m-0" id="purchaseTotalItems">0</h4><small class="text-muted">All purchases</small></div></div>
+            </div>
+            <div class="search-bar-container d-flex align-items-center mb-3 flex-wrap gap-2">
+                <div class="search-bar position-relative flex-grow-1" style="max-width:400px;"><i class="bi bi-search position-absolute search-icon" style="left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);"></i><input type="text" id="purchasesSearchInput" class="form-control rounded-pill ps-5 glass-input" placeholder="Search purchases..."></div>
+                <button class="btn btn-outline-secondary rounded-pill btn-sm d-flex align-items-center gap-1" id="clearPurchasesSearch"><i class="bi bi-x-circle"></i> Clear</button>
+                <button class="btn btn-outline-olive rounded-pill btn-sm" onclick="exportPurchasesReport()"><i class="bi bi-download"></i> Export</button>
+            </div>
+            <div class="table-responsive flex-grow-1 glass-panel rounded-4 p-0 data-table-container custom-scrollbar">
+                <table class="table table-hover align-middle mb-0 custom-table"><thead class="sticky-top"><tr><th>Date</th><th>Supplier</th><th>Item</th><th>Category</th><th>Qty</th><th>Unit Price</th><th>Total (USD)</th><th>Total (LBP)</th><th class="text-end">Actions</th></tr></thead><tbody id="purchasesTableBody"></tbody></table>
+                <div id="noPurchasesMessage" class="text-center text-muted mt-5 py-5 d-none"><i class="bi bi-cart-plus fs-1 d-block mb-3 opacity-50"></i><h5 class="fw-bold">No Purchases Yet</h5><p>Add your first purchase to start tracking expenses.</p></div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+             VIEW: REPORTS
+             ============================================================ -->
+        <div id="view-reports" class="view-section w-100 h-100 p-4 d-none flex-column fade-in">
+            <div class="reports-scroll-container overflow-auto flex-grow-1 custom-scrollbar">
+                <!-- Day Management -->
+                <div class="day-management glass-panel rounded-4 p-3 mb-4 flex-shrink-0">
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                        <div class="d-flex align-items-center gap-2"><i class="bi bi-calendar3 fs-4 text-olive"></i><h5 class="fw-bold m-0 header-title">Day Management</h5></div>
+                        <div class="vr d-none d-sm-block"></div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap"><span class="text-muted small">Current Day:</span><span class="fw-bold" id="currentDayDisplay">--</span><span class="badge" id="dayStatusBadge">Active</span></div>
+                        <div class="vr d-none d-sm-block"></div>
+                        <div class="d-flex gap-2 flex-wrap"><button class="btn btn-success btn-sm rounded-pill fw-bold" id="btnStartNewDay"><i class="bi bi-plus-circle"></i> Start New Day</button><button class="btn btn-danger btn-sm rounded-pill fw-bold" id="btnEndDay"><i class="bi bi-stop-circle"></i> End Day</button><button class="btn btn-outline-info btn-sm rounded-pill" id="btnViewDayHistory"><i class="bi bi-clock-history"></i> History</button></div>
                     </div>
+                </div>
 
-                    <!-- Cart Items List -->
-                    <div class="cart-items flex-grow-1 overflow-auto mb-3 pe-1 custom-scrollbar" id="cartItemsList">
-                        <!-- Cart items injected via JS -->
-                        <div class="text-center text-muted mt-5 empty-cart-msg">
-                            <i class="bi bi-cart-x fs-1 d-block mb-2 opacity-50"></i>
-                            <p class="mb-0 fw-medium">Your cart is empty</p>
-                        </div>
-                    </div>
+                <!-- Filters -->
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 flex-shrink-0">
+                    <div><h3 class="fw-bold m-0 header-title">Analytics Dashboard</h3><p class="text-muted m-0 small">Comprehensive insights from your orders.</p></div>
+                    <div class="d-flex gap-2 flex-wrap align-items-center"><label class="fw-bold small me-1">Filter:</label><button class="btn btn-sm btn-outline-olive rounded-pill report-filter active" data-filter="today">Today</button><button class="btn btn-sm btn-outline-olive rounded-pill report-filter" data-filter="week">This Week</button><button class="btn btn-sm btn-outline-olive rounded-pill report-filter" data-filter="month">This Month</button><button class="btn btn-sm btn-outline-olive rounded-pill report-filter" data-filter="all">All Time</button><button class="btn btn-sm btn-outline-olive rounded-pill report-filter" data-filter="custom">Custom</button></div>
+                </div>
 
-                    <!-- Cart Summary -->
-                    <div class="cart-summary p-3 rounded-4 shadow-sm glass-panel-inner mt-auto">
-                        <div class="d-flex justify-content-between mb-2 align-items-center">
-                            <span class="fs-5 fw-bold text-dark">Total (USD)</span>
-                            <span class="fs-4 fw-bold total-highlight" id="grandTotalAmount">$0</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-3 align-items-center">
-                            <span class="fs-6 fw-bold text-muted">Total (LBP)</span>
-                            <span class="fs-5 fw-bold text-olive" id="grandTotalLBP">0 LBP</span>
-                        </div>
-                        
-                        <div class="d-grid gap-2">
-                            <div class="d-flex gap-2 flex-wrap">
-                                <button class="btn btn-sm btn-outline-warning flex-fill fw-bold rounded-3" id="btnHoldOrder">
-                                    <i class="bi bi-pause-fill"></i> <span class="d-none d-sm-inline">Hold</span>
-                                </button>
-                                <button class="btn btn-sm btn-outline-secondary flex-fill fw-bold rounded-3" id="btnClearCart">
-                                    <i class="bi bi-trash3-fill"></i> <span class="d-none d-sm-inline">Clear</span>
-                                </button>
-                                <button class="btn btn-sm btn-outline-info flex-fill fw-bold rounded-3" id="btnPrintPreview">
-                                    <i class="bi bi-printer-fill"></i> <span class="d-none d-sm-inline">Print</span>
-                                </button>
-                            </div>
-                            <div class="d-flex gap-2 mt-1">
-                                <button class="btn btn-success flex-fill fw-bold py-2 rounded-3 shadow-sm btn-checkout" id="btnPayCash">
-                                    <i class="bi bi-cash-stack"></i> Cash
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </aside>
+                <!-- Custom Date Range -->
+                <div id="customDateRange" class="glass-panel rounded-4 p-3 mb-3 d-none flex-shrink-0">
+                    <div class="row g-2 align-items-end"><div class="col-md-4"><label class="form-label small fw-bold">Start Date</label><input type="date" class="form-control rounded-3 glass-input" id="reportStartDate"></div><div class="col-md-4"><label class="form-label small fw-bold">End Date</label><input type="date" class="form-control rounded-3 glass-input" id="reportEndDate"></div><div class="col-md-4"><button class="btn btn-olive w-100 rounded-pill fw-bold" id="btnApplyCustomRange"><i class="bi bi-check-circle"></i> Apply Range</button></div></div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="row g-3 mb-4 flex-shrink-0">
+                    <div class="col-xl-3 col-lg-6 col-md-6"><div class="glass-panel p-3 rounded-4 border-start border-4 border-success stat-card-hover"><div class="d-flex justify-content-between align-items-start"><div><h6 class="text-muted fw-semibold small text-uppercase tracking-wide mb-1">Total Revenue</h6><h4 class="fw-bold m-0" id="reportTotalRev">$0</h4><small class="text-muted" id="reportTotalRevLBP">0 LBP</small></div><div class="stat-icon-sm bg-success bg-opacity-10 text-success"><i class="bi bi-currency-dollar"></i></div></div></div></div>
+                    <div class="col-xl-3 col-lg-6 col-md-6"><div class="glass-panel p-3 rounded-4 border-start border-4 border-olive stat-card-hover"><div class="d-flex justify-content-between align-items-start"><div><h6 class="text-muted fw-semibold small text-uppercase tracking-wide mb-1">Total Orders</h6><h4 class="fw-bold m-0" id="reportTotalOrders">0</h4><small class="text-muted" id="reportTotalOrdersBreakdown">0 paid / 0 held</small></div><div class="stat-icon-sm bg-olive bg-opacity-10 text-olive"><i class="bi bi-receipt"></i></div></div></div></div>
+                    <div class="col-xl-3 col-lg-6 col-md-6"><div class="glass-panel p-3 rounded-4 border-start border-4 border-info stat-card-hover"><div class="d-flex justify-content-between align-items-start"><div><h6 class="text-muted fw-semibold small text-uppercase tracking-wide mb-1">Total Purchases</h6><h4 class="fw-bold m-0" id="reportTotalPurchases">$0</h4><small class="text-muted" id="reportTotalPurchasesLBP">0 LBP</small></div><div class="stat-icon-sm bg-danger bg-opacity-10 text-danger"><i class="bi bi-cart-x"></i></div></div></div></div>
+                    <div class="col-xl-3 col-lg-6 col-md-6"><div class="glass-panel p-3 rounded-4 border-start border-4 border-warning stat-card-hover"><div class="d-flex justify-content-between align-items-start"><div><h6 class="text-muted fw-semibold small text-uppercase tracking-wide mb-1">Net Profit</h6><h4 class="fw-bold m-0" id="reportNetProfit">$0</h4><small class="text-muted" id="reportNetProfitLBP">0 LBP</small></div><div class="stat-icon-sm bg-warning bg-opacity-10 text-warning"><i class="bi bi-cash-coin"></i></div></div></div></div>
+                </div>
+
+                <!-- Charts -->
+                <div class="row g-4 mb-4 flex-shrink-0">
+                    <div class="col-lg-6"><div class="glass-panel rounded-4 p-3"><h6 class="fw-bold mb-3"><i class="bi bi-bar-chart-fill text-olive me-2"></i>Revenue vs Purchases</h6><div style="position:relative;height:250px;"><canvas id="revenueChart"></canvas></div></div></div>
+                    <div class="col-lg-6"><div class="glass-panel rounded-4 p-3"><h6 class="fw-bold mb-3"><i class="bi bi-pie-chart-fill text-warning me-2"></i>Order Distribution</h6><div style="position:relative;height:250px;"><canvas id="distributionChart"></canvas></div></div></div>
+                </div>
+
+                <!-- Export -->
+                <div class="row g-3 mb-4 flex-shrink-0"><div class="col-12"><div class="glass-panel rounded-4 p-3"><h6 class="fw-bold mb-3"><i class="bi bi-download text-olive me-2"></i>Export Reports</h6><div class="d-flex flex-wrap gap-2"><button class="btn btn-success rounded-pill btn-sm fw-bold" onclick="exportExcelReport()"><i class="bi bi-file-earmark-excel me-1"></i> Export Full Report (Excel)</button><button class="btn btn-info rounded-pill btn-sm fw-bold" onclick="exportExcelPurchases()"><i class="bi bi-file-earmark-excel me-1"></i> Export Purchases (Excel)</button><button class="btn btn-primary rounded-pill btn-sm fw-bold" onclick="exportSalesReport()"><i class="bi bi-file-earmark-text me-1"></i> Export Sales (TXT)</button><button class="btn btn-warning rounded-pill btn-sm fw-bold" onclick="exportPurchasesReport()"><i class="bi bi-file-earmark-text me-1"></i> Export Purchases (TXT)</button></div></div></div></div>
+
+                <!-- Detailed Lists -->
+                <div class="row g-4 flex-grow-1">
+                    <div class="col-lg-4 d-flex flex-column"><div class="glass-panel rounded-4 p-0 h-100 d-flex flex-column overflow-hidden"><div class="p-3 border-bottom border-secondary-subtle bg-light bg-opacity-50 d-flex justify-content-between align-items-center flex-shrink-0"><h6 class="fw-bold m-0"><i class="bi bi-trophy text-warning me-2"></i>Top 10 Bestsellers</h6><span class="badge bg-olive rounded-pill" id="topItemsCount">0 items sold</span></div><div class="p-0 overflow-auto flex-grow-1 custom-scrollbar"><ul class="list-group list-group-flush custom-list" id="topItemsList"></ul></div></div></div>
+                    <div class="col-lg-4 d-flex flex-column"><div class="glass-panel rounded-4 p-0 h-100 d-flex flex-column overflow-hidden"><div class="p-3 border-bottom border-secondary-subtle bg-light bg-opacity-50 flex-shrink-0"><h6 class="fw-bold m-0"><i class="bi bi-shop text-olive me-2"></i>Revenue by Order Type</h6></div><ul class="list-group list-group-flush custom-list flex-grow-1 overflow-auto" id="orderTypesList"></ul></div></div>
+                    <div class="col-lg-4 d-flex flex-column"><div class="glass-panel rounded-4 p-0 flex-grow-1 overflow-hidden d-flex flex-column"><div class="p-3 border-bottom border-secondary-subtle bg-light bg-opacity-50 flex-shrink-0"><h6 class="fw-bold m-0"><i class="bi bi-tags text-info me-2"></i>Revenue by Category</h6></div><div class="p-0 overflow-auto flex-grow-1 custom-scrollbar"><ul class="list-group list-group-flush custom-list" id="categorySalesList"></ul></div></div></div>
+                </div>
             </div>
 
-            <!-- VIEW: DASHBOARD -->
-            <div id="view-dashboard" class="view-section w-100 h-100 p-4 d-none overflow-auto custom-scrollbar fade-in">
-                <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
-                    <div>
-                        <h3 class="fw-bold m-0 header-title">Overview</h3>
-                        <p class="text-muted m-0 small">Today's quick performance glance.</p>
-                    </div>
-                    <button class="btn btn-olive btn-sm rounded-pill" onclick="location.reload()">
+            <!-- Day History Modal -->
+            <div class="modal fade" id="dayHistoryModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content border-0 shadow-lg rounded-4 glass-modal"><div class="modal-header border-bottom border-secondary-subtle"><h5 class="modal-title fw-bold header-title"><i class="bi bi-clock-history me-2"></i>Day History</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><div class="table-responsive" style="max-height:400px;overflow-y:auto;"><table class="table table-hover custom-table"><thead><tr><th>Date</th><th>Orders</th><th>Revenue (USD)</th><th>Revenue (LBP)</th><th>Purchases (USD)</th><th>Net Profit (USD)</th><th>Status</th></tr></thead><tbody id="dayHistoryBody"></tbody></table></div></div><div class="modal-footer border-top border-secondary-subtle"><button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Close</button></div></div></div></div>
+        </div>
+
+        <!-- ============================================================
+             VIEW: SETTINGS — REDESIGNED with FULL SCREEN
+             ============================================================ -->
+        <div id="view-settings" class="view-section w-100 h-100 p-4 d-none flex-column fade-in">
+
+            <!-- Header -->
+            <div class="settings-header d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div>
+                    <h3 class="fw-bold m-0 header-title"><i class="bi bi-gear-fill text-olive me-2"></i>System Settings</h3>
+                    <p class="text-muted m-0 small">Configure and customize your POS experience</p>
+                </div>
+                <div class="d-flex gap-2 flex-shrink-0">
+                    <button class="btn btn-outline-secondary rounded-pill btn-sm" onclick="location.reload()">
                         <i class="bi bi-arrow-clockwise"></i> Refresh
                     </button>
-                </div>
-                
-                <div class="row g-4">
-                    <div class="col-md-3 col-sm-6">
-                        <div class="stat-card p-4 rounded-4 glass-panel text-center">
-                            <div class="stat-icon bg-success bg-opacity-10 text-success mx-auto mb-3"><i class="bi bi-currency-dollar"></i></div>
-                            <h6 class="text-muted fw-semibold mb-1">Today's Sales</h6>
-                            <h3 class="fw-bold m-0 text-dark" id="dashTotalSales">$0</h3>
-                            <small class="text-muted" id="dashSalesCount">0 orders</small>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-sm-6">
-                        <div class="stat-card p-4 rounded-4 glass-panel text-center">
-                            <div class="stat-icon bg-olive bg-opacity-10 text-olive mx-auto mb-3"><i class="bi bi-receipt"></i></div>
-                            <h6 class="text-muted fw-semibold mb-1">Orders Today</h6>
-                            <h3 class="fw-bold m-0 text-dark" id="dashTotalOrders">0</h3>
-                            <small class="text-muted">Total items: <span id="dashTotalItems">0</span></small>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-sm-6">
-                        <div class="stat-card p-4 rounded-4 glass-panel text-center">
-                            <div class="stat-icon bg-danger bg-opacity-10 text-danger mx-auto mb-3"><i class="bi bi-cart-x"></i></div>
-                            <h6 class="text-muted fw-semibold mb-1">Total Purchases (Today)</h6>
-                            <h3 class="fw-bold m-0 text-dark" id="dashTotalPurchases">$0</h3>
-                            <small class="text-muted" id="dashPurchasesCount">0 purchases</small>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-sm-6">
-                        <div class="stat-card p-4 rounded-4 glass-panel text-center">
-                            <div class="stat-icon bg-warning bg-opacity-10 text-warning mx-auto mb-3"><i class="bi bi-cash-coin"></i></div>
-                            <h6 class="text-muted fw-semibold mb-1">Net Profit (Today)</h6>
-                            <h3 class="fw-bold m-0 text-dark" id="dashNetProfit">$0</h3>
-                            <small class="text-muted" id="dashProfitMargin">Margin: 0%</small>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Quick Actions -->
-                <div class="row g-3 mt-3">
-                    <div class="col-12">
-                        <div class="glass-panel rounded-4 p-3">
-                            <h6 class="fw-bold mb-3"><i class="bi bi-lightning-fill text-warning me-2"></i>Quick Actions</h6>
-                            <div class="d-flex flex-wrap gap-2">
-                                <button class="btn btn-outline-olive rounded-pill btn-sm" onclick="navigateTo('view-new-order')">
-                                    <i class="bi bi-plus-circle"></i> New Order
-                                </button>
-                                <button class="btn btn-outline-olive rounded-pill btn-sm" onclick="navigateTo('view-orders')">
-                                    <i class="bi bi-list-ul"></i> View Orders
-                                </button>
-                                <button class="btn btn-outline-olive rounded-pill btn-sm" onclick="navigateTo('view-purchases')">
-                                    <i class="bi bi-cart-plus"></i> Purchases
-                                </button>
-                                <button class="btn btn-outline-olive rounded-pill btn-sm" onclick="navigateTo('view-reports')">
-                                    <i class="bi bi-graph-up"></i> Analytics
-                                </button>
-                                <button class="btn btn-outline-olive rounded-pill btn-sm" onclick="exportSalesReport()">
-                                    <i class="bi bi-download"></i> Export Report
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- VIEW: ORDERS -->
-            <div id="view-orders" class="view-section w-100 h-100 p-4 d-none flex-column fade-in">
-                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                    <div>
-                        <h3 class="fw-bold m-0 header-title">Order Management</h3>
-                        <p class="text-muted m-0 small">View, edit, and manage all orders.</p>
-                    </div>
-                    <div class="d-flex gap-2 flex-wrap">
-                        <div class="btn-group" role="group">
-                            <button class="btn btn-outline-secondary btn-sm rounded-pill active" id="btnShowAllOrders">All Orders</button>
-                            <button class="btn btn-outline-warning btn-sm rounded-pill" id="btnShowActiveOrders">
-                                <i class="bi bi-clock-history"></i> Active
-                                <span class="badge bg-danger rounded-pill ms-1" id="activeOrdersFilterBadge">0</span>
-                            </button>
-                        </div>
-                        <button class="btn btn-outline-secondary btn-sm rounded-pill fw-medium" id="btnRefreshOrders"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
-                        <button class="btn btn-danger btn-sm rounded-pill fw-medium" id="btnClearAllOrders"><i class="bi bi-trash3-fill"></i> Clear History</button>
-                    </div>
-                </div>
-                
-                <div class="table-responsive flex-grow-1 glass-panel rounded-4 p-0 data-table-container custom-scrollbar">
-                    <table class="table table-hover align-middle mb-0 custom-table">
-                        <thead class="sticky-top">
-                            <tr>
-                                <th>Time</th>
-                                <th>Type</th>
-                                <th>Table</th>
-                                <th>Items</th>
-                                <th>Total (USD)</th>
-                                <th>Total (LBP)</th>
-                                <th>Status</th>
-                                <th class="text-end">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="ordersTableBody">
-                            <!-- Orders populated via JS -->
-                        </tbody>
-                    </table>
-                    <div id="noOrdersMessage" class="text-center text-muted mt-5 py-5 d-none">
-                        <i class="bi bi-receipt fs-1 d-block mb-3 opacity-50"></i>
-                        <h5 class="fw-bold">No Orders Yet</h5>
-                        <p>Orders will appear here once they are placed.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- VIEW: PRODUCTS -->
-            <div id="view-products" class="view-section w-100 h-100 p-4 d-none flex-column fade-in">
-                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                    <div>
-                        <h3 class="fw-bold m-0 header-title">Products Management</h3>
-                        <p class="text-muted m-0 small">Add, edit, or remove menu items.</p>
-                    </div>
-                    <button class="btn btn-olive btn-sm rounded-pill fw-bold px-3 shadow-sm" onclick="openAddProductModal()"><i class="bi bi-plus-lg"></i> Add Product</button>
-                </div>
-                
-                <div class="search-bar-container d-flex align-items-center mb-3 flex-wrap gap-2">
-                    <div class="search-bar position-relative flex-grow-1" style="max-width: 400px;">
-                        <i class="bi bi-search position-absolute search-icon" style="left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
-                        <input type="text" id="productsSearchInput" class="form-control rounded-pill ps-5 glass-input" placeholder="Search products by name or ID...">
-                    </div>
-                    <button class="btn btn-outline-secondary rounded-pill btn-sm d-flex align-items-center gap-1" id="clearProductsSearch" title="Clear Search">
-                        <i class="bi bi-x-circle"></i> Clear
-                    </button>
-                    <span class="badge bg-olive rounded-pill" id="productsCountBadge">0 products</span>
-                </div>
-                
-                <div class="table-responsive flex-grow-1 glass-panel rounded-4 p-0 data-table-container custom-scrollbar">
-                    <table class="table table-hover align-middle mb-0 custom-table">
-                        <thead class="sticky-top">
-                            <tr>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Category</th>
-                                <th>Price</th>
-                                <th>Currency</th>
-                                <th class="text-end">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="productsTableBody">
-                            <!-- Products populated via JS -->
-                        </tbody>
-                    </table>
-                    <div id="noProductsMessage" class="text-center text-muted mt-5 py-5 d-none">
-                        <i class="bi bi-box-seam fs-1 d-block mb-3 opacity-50"></i>
-                        <h5 class="fw-bold">No Products Found</h5>
-                        <p>Try adjusting your search or add a new product.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- VIEW: CATEGORIES -->
-            <div id="view-categories" class="view-section w-100 h-100 p-4 d-none flex-column fade-in">
-                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                    <div>
-                        <h3 class="fw-bold m-0 header-title">Categories Management</h3>
-                        <p class="text-muted m-0 small">Organize your menu into groups.</p>
-                    </div>
-                    <button class="btn btn-olive btn-sm rounded-pill fw-bold px-3 shadow-sm" onclick="openAddCategoryModal()"><i class="bi bi-plus-lg"></i> Add Category</button>
-                </div>
-                
-                <div class="search-bar-container d-flex align-items-center mb-3 flex-wrap gap-2">
-                    <div class="search-bar position-relative flex-grow-1" style="max-width: 400px;">
-                        <i class="bi bi-search position-absolute search-icon" style="left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
-                        <input type="text" id="categoriesSearchInput" class="form-control rounded-pill ps-5 glass-input" placeholder="Search categories by name...">
-                    </div>
-                    <button class="btn btn-outline-secondary rounded-pill btn-sm d-flex align-items-center gap-1" id="clearCategoriesSearch" title="Clear Search">
-                        <i class="bi bi-x-circle"></i> Clear
-                    </button>
-                    <span class="badge bg-olive rounded-pill" id="categoriesCountBadge">0 categories</span>
-                </div>
-                
-                <div class="table-responsive flex-grow-1 glass-panel rounded-4 p-0 data-table-container custom-scrollbar">
-                    <table class="table table-hover align-middle mb-0 custom-table">
-                        <thead class="sticky-top">
-                            <tr>
-                                <th>Category Name</th>
-                                <th>Icon</th>
-                                <th>Currency Type</th>
-                                <th>Items Count</th>
-                                <th class="text-end">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="categoriesTableBody">
-                            <!-- Categories populated via JS -->
-                        </tbody>
-                    </table>
-                    <div id="noCategoriesMessage" class="text-center text-muted mt-5 py-5 d-none">
-                        <i class="bi bi-tags fs-1 d-block mb-3 opacity-50"></i>
-                        <h5 class="fw-bold">No Categories Found</h5>
-                        <p>Try adjusting your search or add a new category.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- VIEW: PURCHASES -->
-            <div id="view-purchases" class="view-section w-100 h-100 p-4 d-none flex-column fade-in">
-                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                    <div>
-                        <h3 class="fw-bold m-0 header-title">Purchase Management</h3>
-                        <p class="text-muted m-0 small">Track all stock and supply purchases.</p>
-                    </div>
-                    <button class="btn btn-olive btn-sm rounded-pill fw-bold px-3 shadow-sm" onclick="openAddPurchaseModal()">
-                        <i class="bi bi-plus-lg"></i> Add Purchase
+                    <button class="btn btn-outline-dark rounded-circle btn-sm p-2 d-flex align-items-center justify-content-center" id="fullscreenToggleSettings" title="Toggle Fullscreen" style="width:36px;height:36px;">
+                        <i class="bi bi-arrows-fullscreen"></i>
                     </button>
                 </div>
-                
-                <div class="row g-3 mb-4">
-                    <div class="col-md-3 col-sm-6">
-                        <div class="glass-panel p-3 rounded-4 text-center">
-                            <h6 class="text-muted fw-semibold small">Total Purchases</h6>
-                            <h4 class="fw-bold m-0 text-olive" id="purchaseTotal">$0</h4>
-                            <small class="text-muted" id="purchaseTotalLBP">0 LBP</small>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-sm-6">
-                        <div class="glass-panel p-3 rounded-4 text-center">
-                            <h6 class="text-muted fw-semibold small">This Month</h6>
-                            <h4 class="fw-bold m-0" id="purchaseMonthTotal">$0</h4>
-                            <small class="text-muted" id="purchaseMonthCount">0 purchases</small>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-sm-6">
-                        <div class="glass-panel p-3 rounded-4 text-center">
-                            <h6 class="text-muted fw-semibold small">Today</h6>
-                            <h4 class="fw-bold m-0" id="purchaseTodayTotal">$0</h4>
-                            <small class="text-muted" id="purchaseTodayCount">0 purchases</small>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-sm-6">
-                        <div class="glass-panel p-3 rounded-4 text-center">
-                            <h6 class="text-muted fw-semibold small">Total Items</h6>
-                            <h4 class="fw-bold m-0" id="purchaseTotalItems">0</h4>
-                            <small class="text-muted">All purchases</small>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="search-bar-container d-flex align-items-center mb-3 flex-wrap gap-2">
-                    <div class="search-bar position-relative flex-grow-1" style="max-width: 400px;">
-                        <i class="bi bi-search position-absolute search-icon" style="left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
-                        <input type="text" id="purchasesSearchInput" class="form-control rounded-pill ps-5 glass-input" placeholder="Search purchases...">
-                    </div>
-                    <button class="btn btn-outline-secondary rounded-pill btn-sm d-flex align-items-center gap-1" id="clearPurchasesSearch">
-                        <i class="bi bi-x-circle"></i> Clear
-                    </button>
-                    <button class="btn btn-outline-olive rounded-pill btn-sm" onclick="exportPurchasesReport()">
-                        <i class="bi bi-download"></i> Export
-                    </button>
-                </div>
-                
-                <div class="table-responsive flex-grow-1 glass-panel rounded-4 p-0 data-table-container custom-scrollbar">
-                    <table class="table table-hover align-middle mb-0 custom-table">
-                        <thead class="sticky-top">
-                            <tr>
-                                <th>Date</th>
-                                <th>Supplier</th>
-                                <th>Item</th>
-                                <th>Category</th>
-                                <th>Qty</th>
-                                <th>Unit Price</th>
-                                <th>Total (USD)</th>
-                                <th>Total (LBP)</th>
-                                <th class="text-end">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="purchasesTableBody">
-                            <!-- Purchases populated via JS -->
-                        </tbody>
-                    </table>
-                    <div id="noPurchasesMessage" class="text-center text-muted mt-5 py-5 d-none">
-                        <i class="bi bi-cart-plus fs-1 d-block mb-3 opacity-50"></i>
-                        <h5 class="fw-bold">No Purchases Yet</h5>
-                        <p>Add your first purchase to start tracking expenses.</p>
-                    </div>
-                </div>
             </div>
 
-            <!-- VIEW: REPORTS -->
-            <div id="view-reports" class="view-section w-100 h-100 p-4 d-none flex-column fade-in">
-                <div class="reports-scroll-container overflow-auto flex-grow-1 custom-scrollbar">
-                    <!-- Day Management -->
-                    <div class="day-management glass-panel rounded-4 p-3 mb-4 flex-shrink-0">
-                        <div class="d-flex flex-wrap align-items-center gap-3">
-                            <div class="d-flex align-items-center gap-2">
-                                <i class="bi bi-calendar3 fs-4 text-olive"></i>
-                                <h5 class="fw-bold m-0 header-title">Day Management</h5>
-                            </div>
-                            <div class="vr d-none d-sm-block"></div>
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <span class="text-muted small">Current Day:</span>
-                                <span class="fw-bold" id="currentDayDisplay">--</span>
-                                <span class="badge" id="dayStatusBadge">Active</span>
-                            </div>
-                            <div class="vr d-none d-sm-block"></div>
-                            <div class="d-flex gap-2 flex-wrap">
-                                <button class="btn btn-success btn-sm rounded-pill fw-bold" id="btnStartNewDay">
-                                    <i class="bi bi-plus-circle"></i> Start New Day
-                                </button>
-                                <button class="btn btn-danger btn-sm rounded-pill fw-bold" id="btnEndDay">
-                                    <i class="bi bi-stop-circle"></i> End Day
-                                </button>
-                                <button class="btn btn-outline-info btn-sm rounded-pill" id="btnViewDayHistory">
-                                    <i class="bi bi-clock-history"></i> History
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+            <!-- Settings Grid -->
+            <div class="settings-grid overflow-auto custom-scrollbar" style="flex:1; display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:1.5rem; align-content:start; padding-bottom:1rem;">
 
-                    <!-- Report Filters -->
-                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 flex-shrink-0">
-                        <div>
-                            <h3 class="fw-bold m-0 header-title">Analytics Dashboard</h3>
-                            <p class="text-muted m-0 small">Comprehensive insights from your orders.</p>
-                        </div>
-                        <div class="d-flex gap-2 flex-wrap align-items-center">
-                            <label class="fw-bold small me-1">Filter:</label>
-                            <button class="btn btn-sm btn-outline-olive rounded-pill report-filter active" data-filter="today">Today</button>
-                            <button class="btn btn-sm btn-outline-olive rounded-pill report-filter" data-filter="week">This Week</button>
-                            <button class="btn btn-sm btn-outline-olive rounded-pill report-filter" data-filter="month">This Month</button>
-                            <button class="btn btn-sm btn-outline-olive rounded-pill report-filter" data-filter="all">All Time</button>
-                            <button class="btn btn-sm btn-outline-olive rounded-pill report-filter" data-filter="custom">Custom</button>
-                        </div>
+                <!-- 1. Theme & Appearance -->
+                <div class="settings-card glass-panel rounded-4 p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="settings-icon bg-olive-light"><i class="bi bi-palette-fill"></i></div>
+                        <div><h5 class="fw-bold m-0 header-title" style="font-size:1.05rem;">Theme & Appearance</h5><small class="text-muted" style="font-size:0.75rem;">Customize the look and feel</small></div>
                     </div>
-
-                    <!-- Custom Date Range -->
-                    <div id="customDateRange" class="glass-panel rounded-4 p-3 mb-3 d-none flex-shrink-0">
-                        <div class="row g-2 align-items-end">
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold">Start Date</label>
-                                <input type="date" class="form-control rounded-3 glass-input" id="reportStartDate">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold">End Date</label>
-                                <input type="date" class="form-control rounded-3 glass-input" id="reportEndDate">
-                            </div>
-                            <div class="col-md-4">
-                                <button class="btn btn-olive w-100 rounded-pill fw-bold" id="btnApplyCustomRange">
-                                    <i class="bi bi-check-circle"></i> Apply Range
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Stats Cards -->
-                    <div class="row g-3 mb-4 flex-shrink-0">
-                        <div class="col-xl-3 col-lg-6 col-md-6">
-                            <div class="glass-panel p-3 rounded-4 border-start border-4 border-success stat-card-hover">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <h6 class="text-muted fw-semibold small text-uppercase tracking-wide mb-1">Total Revenue</h6>
-                                        <h4 class="fw-bold m-0" id="reportTotalRev">$0</h4>
-                                        <small class="text-muted" id="reportTotalRevLBP">0 LBP</small>
-                                    </div>
-                                    <div class="stat-icon-sm bg-success bg-opacity-10 text-success">
-                                        <i class="bi bi-currency-dollar"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-xl-3 col-lg-6 col-md-6">
-                            <div class="glass-panel p-3 rounded-4 border-start border-4 border-olive stat-card-hover">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <h6 class="text-muted fw-semibold small text-uppercase tracking-wide mb-1">Total Orders</h6>
-                                        <h4 class="fw-bold m-0" id="reportTotalOrders">0</h4>
-                                        <small class="text-muted" id="reportTotalOrdersBreakdown">0 paid / 0 held</small>
-                                    </div>
-                                    <div class="stat-icon-sm bg-olive bg-opacity-10 text-olive">
-                                        <i class="bi bi-receipt"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-xl-3 col-lg-6 col-md-6">
-                            <div class="glass-panel p-3 rounded-4 border-start border-4 border-info stat-card-hover">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <h6 class="text-muted fw-semibold small text-uppercase tracking-wide mb-1">Total Purchases</h6>
-                                        <h4 class="fw-bold m-0" id="reportTotalPurchases">$0</h4>
-                                        <small class="text-muted" id="reportTotalPurchasesLBP">0 LBP</small>
-                                    </div>
-                                    <div class="stat-icon-sm bg-danger bg-opacity-10 text-danger">
-                                        <i class="bi bi-cart-x"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-xl-3 col-lg-6 col-md-6">
-                            <div class="glass-panel p-3 rounded-4 border-start border-4 border-warning stat-card-hover">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <h6 class="text-muted fw-semibold small text-uppercase tracking-wide mb-1">Net Profit</h6>
-                                        <h4 class="fw-bold m-0" id="reportNetProfit">$0</h4>
-                                        <small class="text-muted" id="reportNetProfitLBP">0 LBP</small>
-                                    </div>
-                                    <div class="stat-icon-sm bg-warning bg-opacity-10 text-warning">
-                                        <i class="bi bi-cash-coin"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Charts Row -->
-                    <div class="row g-4 mb-4 flex-shrink-0">
-                        <div class="col-lg-6">
-                            <div class="glass-panel rounded-4 p-3">
-                                <h6 class="fw-bold mb-3"><i class="bi bi-bar-chart-fill text-olive me-2"></i>Revenue vs Purchases</h6>
-                                <div style="position: relative; height: 250px;">
-                                    <canvas id="revenueChart"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="glass-panel rounded-4 p-3">
-                                <h6 class="fw-bold mb-3"><i class="bi bi-pie-chart-fill text-warning me-2"></i>Order Distribution</h6>
-                                <div style="position: relative; height: 250px;">
-                                    <canvas id="distributionChart"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Detailed Reports -->
-                    <div class="row g-4 flex-grow-1">
-                        <div class="col-lg-4 d-flex flex-column">
-                            <div class="glass-panel rounded-4 p-0 h-100 d-flex flex-column overflow-hidden">
-                                <div class="p-3 border-bottom border-secondary-subtle bg-light bg-opacity-50 d-flex justify-content-between align-items-center flex-shrink-0">
-                                    <h6 class="fw-bold m-0"><i class="bi bi-trophy text-warning me-2"></i>Top 10 Bestsellers</h6>
-                                    <span class="badge bg-olive rounded-pill" id="topItemsCount">0 items sold</span>
-                                </div>
-                                <div class="p-0 overflow-auto flex-grow-1 custom-scrollbar">
-                                    <ul class="list-group list-group-flush custom-list" id="topItemsList"></ul>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-4 d-flex flex-column">
-                            <div class="glass-panel rounded-4 p-0 h-100 d-flex flex-column overflow-hidden">
-                                <div class="p-3 border-bottom border-secondary-subtle bg-light bg-opacity-50 flex-shrink-0">
-                                    <h6 class="fw-bold m-0"><i class="bi bi-shop text-olive me-2"></i>Revenue by Order Type</h6>
-                                </div>
-                                <ul class="list-group list-group-flush custom-list flex-grow-1 overflow-auto" id="orderTypesList"></ul>
-                            </div>
-                        </div>
-                        <div class="col-lg-4 d-flex flex-column">
-                            <div class="glass-panel rounded-4 p-0 flex-grow-1 overflow-hidden d-flex flex-column">
-                                <div class="p-3 border-bottom border-secondary-subtle bg-light bg-opacity-50 flex-shrink-0">
-                                    <h6 class="fw-bold m-0"><i class="bi bi-tags text-info me-2"></i>Revenue by Category</h6>
-                                </div>
-                                <div class="p-0 overflow-auto flex-grow-1 custom-scrollbar">
-                                    <ul class="list-group list-group-flush custom-list" id="categorySalesList"></ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Day History Modal -->
-                <div class="modal fade" id="dayHistoryModal" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered modal-lg">
-                        <div class="modal-content border-0 shadow-lg rounded-4 glass-modal">
-                            <div class="modal-header border-bottom border-secondary-subtle">
-                                <h5 class="modal-title fw-bold header-title"><i class="bi bi-clock-history me-2"></i>Day History</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                            </div>
-                            <div class="modal-body p-4">
-                                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
-                                    <table class="table table-hover custom-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Date</th>
-                                                <th>Orders</th>
-                                                <th>Revenue (USD)</th>
-                                                <th>Revenue (LBP)</th>
-                                                <th>Purchases (USD)</th>
-                                                <th>Net Profit (USD)</th>
-                                                <th>Status</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="dayHistoryBody"></tbody>
-                                    </table>
-                                </div>
-                            </div>
-                            <div class="modal-footer border-top border-secondary-subtle">
-                                <button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Close</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- VIEW: SETTINGS - REDESIGNED WITH THEME COLOR PICKER -->
-            <div id="view-settings" class="view-section w-100 h-100 p-4 d-none overflow-auto custom-scrollbar fade-in">
-                <!-- Page Header - Matches other pages -->
-                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                    <div>
-                        <h3 class="fw-bold m-0 header-title">System Settings</h3>
-                        <p class="text-muted m-0 small">Configure core application variables and preferences</p>
-                    </div>
-                    <div class="d-flex gap-2">
-                        <button class="btn btn-outline-secondary btn-sm rounded-pill" onclick="location.reload()">
-                            <i class="bi bi-arrow-clockwise"></i> Refresh
-                        </button>
-                    </div>
-                </div>
-
-                <div class="row g-4">
-                    <!-- Theme & Appearance Settings -->
-                    <div class="col-12 col-lg-6">
-                        <div class="glass-panel rounded-4 p-4 h-100">
-                            <div class="d-flex align-items-center gap-3 mb-4">
-                                <div class="stat-icon-sm bg-olive bg-opacity-10 text-olive">
-                                    <i class="bi bi-palette fs-5"></i>
-                                </div>
-                                <div>
-                                    <h5 class="fw-bold m-0 header-title">Theme & Appearance</h5>
-                                    <small class="text-muted">Customize the look and feel of your POS</small>
-                                </div>
-                            </div>
-                            
-                            <!-- Dark Mode Toggle -->
-                            <div class="mb-3">
-                                <label class="form-label fw-bold text-dark small">Dark Mode</label>
-                                <div class="d-flex gap-2 flex-wrap">
-                                    <button class="btn btn-outline-dark rounded-pill px-4 fw-bold theme-toggle" id="darkModeToggleSettings">
-                                        <i class="bi bi-moon-fill me-2"></i> Dark Mode
-                                    </button>
-                                    <button class="btn btn-outline-secondary rounded-pill px-4 fw-bold" id="resetAppearanceBtn">
-                                        <i class="bi bi-arrow-counterclockwise me-2"></i> Reset
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Theme Color Picker -->
-                            <div>
-                                <label class="form-label fw-bold text-dark small">Theme Color</label>
-                                <div class="d-flex gap-3 flex-wrap align-items-center" id="themeColorPicker">
-                                    <button class="theme-color-btn active" data-color="#556B2F" style="background: #556B2F; width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: all 0.3s ease; position: relative;" title="Olive Green"></button>
-                                    <button class="theme-color-btn" data-color="#2C3E50" style="background: #2C3E50; width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: all 0.3s ease; position: relative;" title="Dark Blue"></button>
-                                    <button class="theme-color-btn" data-color="#8B4513" style="background: #8B4513; width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: all 0.3s ease; position: relative;" title="Saddle Brown"></button>
-                                    <button class="theme-color-btn" data-color="#4A6741" style="background: #4A6741; width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: all 0.3s ease; position: relative;" title="Forest Green"></button>
-                                    <button class="theme-color-btn" data-color="#6B3FA0" style="background: #6B3FA0; width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: all 0.3s ease; position: relative;" title="Purple"></button>
-                                    <button class="theme-color-btn" data-color="#B76E79" style="background: #B76E79; width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: all 0.3s ease; position: relative;" title="Rose Gold"></button>
-                                    <button class="theme-color-btn" data-color="#D4A373" style="background: #D4A373; width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: all 0.3s ease; position: relative;" title="Warm Beige"></button>
-                                    <button class="theme-color-btn" data-color="#2B5B84" style="background: #2B5B84; width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: all 0.3s ease; position: relative;" title="Teal Blue"></button>
-                                    <button class="theme-color-btn" data-color="#8A2BE2" style="background: #8A2BE2; width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: all 0.3s ease; position: relative;" title="Blue Violet"></button>
-                                    <button class="theme-color-btn" data-color="#20B2AA" style="background: #20B2AA; width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: all 0.3s ease; position: relative;" title="Light Sea Green"></button>
-                                    <button class="theme-color-btn" data-color="#FF6B35" style="background: #FF6B35; width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: all 0.3s ease; position: relative;" title="Orange"></button>
-                                    <button class="theme-color-btn" data-color="#C41E3A" style="background: #C41E3A; width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: all 0.3s ease; position: relative;" title="Cardinal Red"></button>
-                                </div>
-                                <small class="text-muted d-block mt-2">
-                                    <i class="bi bi-info-circle me-1"></i>Choose a theme color that will be applied across the entire application.
-                                </small>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Currency Settings -->
-                    <div class="col-12 col-lg-6">
-                        <div class="glass-panel rounded-4 p-4 h-100">
-                            <div class="d-flex align-items-center gap-3 mb-4">
-                                <div class="stat-icon-sm bg-info bg-opacity-10 text-info">
-                                    <i class="bi bi-currency-exchange fs-5"></i>
-                                </div>
-                                <div>
-                                    <h5 class="fw-bold m-0 header-title">Currency Settings</h5>
-                                    <small class="text-muted">Configure exchange rates and currency preferences</small>
-                                </div>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <label class="form-label fw-bold text-dark small">USD to LBP Exchange Rate</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-currency-dollar"></i></span>
-                                    <input type="number" class="form-control border-start-0 ps-0 glass-input" id="settingsExchangeRate" value="90000">
-                                    <span class="input-group-text bg-light"><i class="bi bi-currency-exchange"></i> LBP</span>
-                                    <button class="btn btn-olive px-3 fw-bold" id="btnSaveRate">
-                                        <i class="bi bi-check-lg"></i>
-                                    </button>
-                                </div>
-                                <small class="text-muted d-block mt-2">
-                                    <i class="bi bi-info-circle me-1"></i>This rate dynamically calculates totals for items priced in USD.
-                                </small>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Receipt Settings -->
-                    <div class="col-12 col-lg-6">
-                        <div class="glass-panel rounded-4 p-4 h-100">
-                            <div class="d-flex align-items-center gap-3 mb-4">
-                                <div class="stat-icon-sm bg-warning bg-opacity-10 text-warning">
-                                    <i class="bi bi-receipt fs-5"></i>
-                                </div>
-                                <div>
-                                    <h5 class="fw-bold m-0 header-title">Receipt Settings</h5>
-                                    <small class="text-muted">Configure your receipt preferences</small>
-                                </div>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <label class="form-label fw-bold text-dark small">Receipt Footer Message</label>
-                                <textarea class="form-control rounded-3 glass-input" id="settingsReceiptFooter" rows="2" placeholder="Thank you for visiting Olivia Coffee!">Thank you for visiting Olivia Coffee Lounge!</textarea>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <label class="form-label fw-bold text-dark small">Receipt Header Line</label>
-                                <input type="text" class="form-control rounded-3 glass-input" id="settingsReceiptHeader" value="OLIVIA COFFEE LOUNGE">
-                            </div>
-                            
-                            <div class="d-flex gap-3 flex-wrap">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="settingsShowBarcode" checked>
-                                    <label class="form-check-label small fw-medium" for="settingsShowBarcode">Show Barcode</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="settingsShowLogo" checked>
-                                    <label class="form-check-label small fw-medium" for="settingsShowLogo">Show Logo</label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Printer Settings -->
-                    <div class="col-12 col-lg-6">
-                        <div class="glass-panel rounded-4 p-4 h-100">
-                            <div class="d-flex align-items-center gap-3 mb-4">
-                                <div class="stat-icon-sm bg-primary bg-opacity-10 text-primary">
-                                    <i class="bi bi-printer fs-5"></i>
-                                </div>
-                                <div>
-                                    <h5 class="fw-bold m-0 header-title">Printer Settings</h5>
-                                    <small class="text-muted">Configure your receipt printer</small>
-                                </div>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <label class="form-label fw-bold text-dark small">Printer Type</label>
-                                <select class="form-select rounded-3 glass-input" id="settingsPrinterType">
-                                    <option value="thermal">Thermal (80mm)</option>
-                                    <option value="standard">Standard</option>
-                                </select>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <label class="form-label fw-bold text-dark small">Copy Count</label>
-                                <select class="form-select rounded-3 glass-input" id="settingsPrintCopies">
-                                    <option value="1">1 Copy</option>
-                                    <option value="2">2 Copies</option>
-                                    <option value="3">3 Copies</option>
-                                </select>
-                            </div>
-                            
-                            <button class="btn btn-outline-primary rounded-pill w-100 fw-bold" id="btnTestPrint">
-                                <i class="bi bi-printer-fill me-2"></i> Test Print
-                            </button>
-                        </div>
-                    </div>
-                    
-                    <!-- System Information -->
-                    <div class="col-12 col-lg-6">
-                        <div class="glass-panel rounded-4 p-4 h-100">
-                            <div class="d-flex align-items-center gap-3 mb-4">
-                                <div class="stat-icon-sm bg-secondary bg-opacity-10 text-secondary">
-                                    <i class="bi bi-info-circle fs-5"></i>
-                                </div>
-                                <div>
-                                    <h5 class="fw-bold m-0 header-title">System Information</h5>
-                                    <small class="text-muted">Version and system details</small>
-                                </div>
-                            </div>
-                            
-                            <div class="d-flex justify-content-between py-2 border-bottom border-secondary-subtle">
-                                <span class="text-muted small">System Version</span>
-                                <span class="fw-bold small">OLIVIA POS v3.0</span>
-                            </div>
-                            <div class="d-flex justify-content-between py-2 border-bottom border-secondary-subtle">
-                                <span class="text-muted small">Database Status</span>
-                                <span class="badge bg-success rounded-pill">Online</span>
-                            </div>
-                            <div class="d-flex justify-content-between py-2 border-bottom border-secondary-subtle">
-                                <span class="text-muted small">Total Products</span>
-                                <span class="fw-bold small" id="settingsTotalProducts">0</span>
-                            </div>
-                            <div class="d-flex justify-content-between py-2 border-bottom border-secondary-subtle">
-                                <span class="text-muted small">Total Categories</span>
-                                <span class="fw-bold small" id="settingsTotalCategories">0</span>
-                            </div>
-                            <div class="d-flex justify-content-between py-2">
-                                <span class="text-muted small">Total Orders</span>
-                                <span class="fw-bold small" id="settingsTotalOrders">0</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Data Management -->
-                    <div class="col-12 col-lg-6">
-                        <div class="glass-panel rounded-4 p-4 h-100">
-                            <div class="d-flex align-items-center gap-3 mb-4">
-                                <div class="stat-icon-sm bg-danger bg-opacity-10 text-danger">
-                                    <i class="bi bi-database fs-5"></i>
-                                </div>
-                                <div>
-                                    <h5 class="fw-bold m-0 header-title">Data Management</h5>
-                                    <small class="text-muted">Import, export, or reset your data</small>
-                                </div>
-                            </div>
-                            
-                            <div class="d-grid gap-2">
-                                <button class="btn btn-outline-success rounded-pill fw-bold" onclick="exportAllData()">
-                                    <i class="bi bi-download me-2"></i> Export All Data
-                                </button>
-                                <button class="btn btn-outline-info rounded-pill fw-bold" onclick="importAllData()">
-                                    <i class="bi bi-upload me-2"></i> Import Data
-                                </button>
-                                <button class="btn btn-outline-warning rounded-pill fw-bold" onclick="backupData()">
-                                    <i class="bi bi-cloud-arrow-up me-2"></i> Create Backup
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Danger Zone -->
-                    <div class="col-12">
-                        <div class="glass-panel rounded-4 p-4 border border-danger border-opacity-25">
-                            <div class="d-flex align-items-center gap-3 mb-3">
-                                <div class="stat-icon-sm bg-danger bg-opacity-10 text-danger">
-                                    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-                                </div>
-                                <div>
-                                    <h5 class="fw-bold m-0 text-danger header-title">Danger Zone</h5>
-                                    <small class="text-muted">Irreversible actions that will reset your data</small>
-                                </div>
-                            </div>
-                            
-                            <div class="p-3 border border-danger border-opacity-25 rounded-3 bg-danger bg-opacity-10 text-center">
-                                <p class="mb-3 small text-danger fw-medium">
-                                    <i class="bi bi-exclamation-circle me-1"></i> 
-                                    This will permanently delete all custom products, categories, orders, and purchases. 
-                                    Factory data will be restored.
-                                </p>
-                                <div class="d-flex gap-2 justify-content-center flex-wrap">
-                                    <button class="btn btn-danger fw-bold rounded-pill" onclick="resetSystemData()">
-                                        <i class="bi bi-exclamation-triangle-fill me-2"></i> Factory Reset Menu Data
-                                    </button>
-                                    <button class="btn btn-outline-danger rounded-pill fw-bold" onclick="confirmClearAllOrders()">
-                                        <i class="bi bi-trash3-fill me-2"></i> Clear All Orders
-                                    </button>
-                                    <button class="btn btn-outline-danger rounded-pill fw-bold" onclick="confirmClearAllPurchases()">
-                                        <i class="bi bi-cart-x me-2"></i> Clear All Purchases
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modals -->
-    <div class="modal fade" id="customAlertModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content border-0 shadow-lg rounded-4 glass-modal">
-                <div class="modal-header border-bottom-0 pb-0 justify-content-center mt-2">
-                    <h5 class="modal-title fw-bold text-center w-100" id="alertModalTitle">Notice</h5>
-                </div>
-                <div class="modal-body text-center py-4">
-                    <p id="alertModalMessage" class="mb-0 fs-6 text-dark fw-medium"></p>
-                </div>
-                <div class="modal-footer border-top-0 pt-0 justify-content-center pb-3">
-                    <button type="button" class="btn btn-light rounded-pill px-4 fw-medium d-none border shadow-sm" id="btnAlertCancel" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-olive rounded-pill px-4 fw-bold shadow-sm" id="btnAlertConfirm" data-bs-dismiss="modal">Acknowledge</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Cash Payment Modal -->
-    <div class="modal fade" id="cashPaymentModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg rounded-4 glass-modal">
-                <div class="modal-header border-bottom border-secondary-subtle">
-                    <h5 class="modal-title fw-bold header-title">
-                        <i class="bi bi-cash-stack me-2"></i>Cash Payment
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="text-center mb-4">
-                        <div class="display-6 fw-bold text-olive" id="cashTotalAmount">$0.00</div>
-                        <div class="text-muted small" id="cashTotalLBP">0 LBP</div>
-                    </div>
-                    
                     <div class="mb-3">
-                        <label class="form-label fw-bold text-dark small">Amount Received (USD)</label>
+                        <label class="form-label fw-bold text-dark small">Dark Mode</label>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-outline-dark rounded-pill px-4 fw-bold theme-toggle" id="darkModeToggleSettings"><i class="bi bi-moon-fill me-2"></i> Dark Mode</button>
+                            <button class="btn btn-outline-secondary rounded-pill px-4 fw-bold" id="resetAppearanceBtn"><i class="bi bi-arrow-counterclockwise me-2"></i> Reset</button>
+                        </div>
+                    </div>
+                    <div class="mt-1">
+                        <label class="form-label fw-bold text-dark small">Theme Color</label>
+                        <div class="d-flex gap-2 flex-wrap align-items-center" id="themeColorPicker">
+                            <button class="theme-color-btn active" data-color="#556B2F" style="background:#556B2F;width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:all 0.3s ease;" title="Olive Green"></button>
+                            <button class="theme-color-btn" data-color="#2C3E50" style="background:#2C3E50;width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:all 0.3s ease;" title="Dark Blue"></button>
+                            <button class="theme-color-btn" data-color="#8B4513" style="background:#8B4513;width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:all 0.3s ease;" title="Saddle Brown"></button>
+                            <button class="theme-color-btn" data-color="#4A6741" style="background:#4A6741;width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:all 0.3s ease;" title="Forest Green"></button>
+                            <button class="theme-color-btn" data-color="#6B3FA0" style="background:#6B3FA0;width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:all 0.3s ease;" title="Purple"></button>
+                            <button class="theme-color-btn" data-color="#B76E79" style="background:#B76E79;width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:all 0.3s ease;" title="Rose Gold"></button>
+                            <button class="theme-color-btn" data-color="#D4A373" style="background:#D4A373;width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:all 0.3s ease;" title="Warm Beige"></button>
+                            <button class="theme-color-btn" data-color="#2B5B84" style="background:#2B5B84;width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:all 0.3s ease;" title="Teal Blue"></button>
+                            <button class="theme-color-btn" data-color="#20B2AA" style="background:#20B2AA;width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:all 0.3s ease;" title="Light Sea Green"></button>
+                            <button class="theme-color-btn" data-color="#FF6B35" style="background:#FF6B35;width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:all 0.3s ease;" title="Orange"></button>
+                            <button class="theme-color-btn" data-color="#C41E3A" style="background:#C41E3A;width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:all 0.3s ease;" title="Cardinal Red"></button>
+                        </div>
+                        <small class="text-muted d-block mt-2"><i class="bi bi-info-circle me-1"></i>Choose a theme color applied across the app.</small>
+                    </div>
+                </div>
+
+                <!-- 2. Currency Settings -->
+                <div class="settings-card glass-panel rounded-4 p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="settings-icon bg-info-light"><i class="bi bi-currency-exchange"></i></div>
+                        <div><h5 class="fw-bold m-0 header-title" style="font-size:1.05rem;">Currency Settings</h5><small class="text-muted" style="font-size:0.75rem;">Exchange rate & preferences</small></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-dark small">USD to LBP Exchange Rate</label>
                         <div class="input-group">
-                            <span class="input-group-text bg-light">$</span>
-                            <input type="number" class="form-control rounded-end-3 glass-input" id="cashReceived" 
-                                   placeholder="0.00" step="0.01" min="0" value="0.00">
+                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-currency-dollar"></i></span>
+                            <input type="number" class="form-control border-start-0 ps-0 glass-input" id="settingsExchangeRate" value="90000">
+                            <span class="input-group-text bg-light"><i class="bi bi-currency-exchange"></i> LBP</span>
+                            <button class="btn btn-olive px-3 fw-bold" id="btnSaveRate"><i class="bi bi-check-lg"></i></button>
                         </div>
+                        <small class="text-muted d-block mt-2"><i class="bi bi-info-circle me-1"></i>Dynamically calculates totals for items priced in USD.</small>
                     </div>
-                    
+                </div>
+
+                <!-- 3. Receipt Settings -->
+                <div class="settings-card glass-panel rounded-4 p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="settings-icon bg-warning-light"><i class="bi bi-receipt-cutoff"></i></div>
+                        <div><h5 class="fw-bold m-0 header-title" style="font-size:1.05rem;">Receipt Settings</h5><small class="text-muted" style="font-size:0.75rem;">Customize your receipts</small></div>
+                    </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold text-dark small">Change to Return</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light">$</span>
-                            <input type="text" class="form-control rounded-end-3 glass-input" id="cashChange" 
-                                   readonly style="font-weight: bold; color: var(--olive);">
-                        </div>
+                        <label class="form-label fw-bold text-dark small">Receipt Footer Message</label>
+                        <textarea class="form-control rounded-3 glass-input" id="settingsReceiptFooter" rows="2" placeholder="Thank you for visiting Olivia Coffee!">Thank you for visiting Olivia Coffee Lounge!</textarea>
                     </div>
-                    
-                    <div class="text-center text-muted small" id="cashChangeLBP" style="display: none;">
-                        Change in LBP: <span class="fw-bold" id="cashChangeLBPAmount">0</span>
-                    </div>
-                </div>
-                <div class="modal-footer border-top border-secondary-subtle">
-                    <button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm" id="btnConfirmCashPayment">
-                        <i class="bi bi-check-lg me-2"></i> Confirm Payment
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Order Details Modal -->
-    <div class="modal fade" id="orderDetailsModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content border-0 shadow-lg rounded-4 glass-modal">
-                <div class="modal-header border-bottom border-secondary-subtle">
-                    <h5 class="modal-title fw-bold header-title">
-                        <i class="bi bi-receipt me-2"></i>Order Details
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-3">
-                            <label class="text-muted small fw-bold">Order #</label>
-                            <div class="fw-bold fs-5" id="orderDetailsNumber">#001</div>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="text-muted small fw-bold">Table</label>
-                            <div class="fw-bold" id="orderDetailsTable">Table 56</div>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="text-muted small fw-bold">Type</label>
-                            <div class="fw-bold" id="orderDetailsType">Dine In</div>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="text-muted small fw-bold">Status</label>
-                            <div><span class="badge" id="orderDetailsStatus">Paid</span></div>
-                        </div>
-                    </div>
-                    
                     <div class="mb-3">
-                        <label class="text-muted small fw-bold">Items</label>
-                        <div class="table-responsive rounded-3 border" style="max-height: 300px; overflow-y: auto;">
-                            <table class="table table-sm table-hover mb-0">
-                                <thead class="table-light sticky-top">
-                                    <tr>
-                                        <th>Item</th>
-                                        <th>Qty</th>
-                                        <th>Price</th>
-                                        <th>Total</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="orderDetailsItemsBody"></tbody>
-                            </table>
-                        </div>
+                        <label class="form-label fw-bold text-dark small">Receipt Header Line</label>
+                        <input type="text" class="form-control rounded-3 glass-input" id="settingsReceiptHeader" value="OLIVIA COFFEE LOUNGE">
                     </div>
-                    
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="text-muted small fw-bold">Subtotal</label>
-                            <div class="fw-bold" id="orderDetailsSubtotal">$0.00</div>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="text-muted small fw-bold">Total</label>
-                            <div class="fw-bold fs-5 text-olive" id="orderDetailsTotal">$0.00</div>
-                        </div>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="settingsShowBarcode" checked><label class="form-check-label small fw-medium" for="settingsShowBarcode">Show Barcode</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="settingsShowLogo" checked><label class="form-check-label small fw-medium" for="settingsShowLogo">Show Logo</label></div>
                     </div>
                 </div>
-                <div class="modal-footer border-top border-secondary-subtle">
-                    <button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-olive rounded-pill px-4 fw-bold shadow-sm" id="btnPrintOrderDetails">
-                        <i class="bi bi-printer-fill me-2"></i> Print Receipt
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Variant Selection Modal -->
-    <div class="modal fade" id="variantModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg rounded-4 glass-modal">
-                <div class="modal-header border-bottom border-secondary-subtle">
-                    <h5 class="modal-title fw-bold header-title" id="variantModalTitle">Select Option</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <p class="text-muted small fw-medium mb-3" id="variantModalDesc">Choose your preferred variation:</p>
-                    <div class="variant-options d-grid gap-2" id="variantOptionsContainer"></div>
-                    <div class="mt-4">
-                        <label for="itemNotes" class="form-label text-dark fw-bold small mb-2"><i class="bi bi-pencil-square me-1"></i>Special Instructions</label>
-                        <textarea class="form-control rounded-3 glass-input" id="itemNotes" rows="2" placeholder="e.g. Extra ice, less sugar..."></textarea>
+                <!-- 4. Printer Settings -->
+                <div class="settings-card glass-panel rounded-4 p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="settings-icon bg-primary-light"><i class="bi bi-printer-fill"></i></div>
+                        <div><h5 class="fw-bold m-0 header-title" style="font-size:1.05rem;">Printer Settings</h5><small class="text-muted" style="font-size:0.75rem;">Configure receipt printer</small></div>
                     </div>
-                </div>
-                <div class="modal-footer border-top border-secondary-subtle">
-                    <button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-olive rounded-pill px-4 fw-bold shadow-sm" id="btnConfirmVariant">Add to Order</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Edit Order Modal -->
-    <div class="modal fade" id="editOrderModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content border-0 shadow-lg rounded-4 glass-modal">
-                <div class="modal-header border-bottom border-secondary-subtle">
-                    <h5 class="modal-title fw-bold header-title"><i class="bi bi-pencil-square me-2"></i>Edit Order</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <input type="hidden" id="editOrderIdInput">
-                    
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-4">
-                            <label class="form-label small fw-bold text-dark">Order Type</label>
-                            <select class="form-select rounded-3 glass-input" id="editOrderType">
-                                <option value="Dine In">Dine In</option>
-                                <option value="Take Away">Take Away</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label small fw-bold text-dark">Table Number</label>
-                            <select class="form-select rounded-3 glass-input" id="editOrderTable"></select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label small fw-bold text-dark">Status</label>
-                            <select class="form-select rounded-3 glass-input" id="editOrderStatus">
-                                <option value="Paid (Cash)">Paid (Cash)</option>
-                                <option value="Hold">Hold</option>
-                                <option value="Unpaid">Unpaid</option>
-                            </select>
-                        </div>
-                    </div>
-                    
                     <div class="mb-3">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <label class="form-label small fw-bold text-dark mb-0">Order Items</label>
-                            <button class="btn btn-sm btn-olive rounded-pill" onclick="openAddItemToOrderModal()">
-                                <i class="bi bi-plus-lg"></i> Add Item
-                            </button>
-                        </div>
-                        <div class="table-responsive rounded-3 border" style="max-height: 200px; overflow-y: auto;">
-                            <table class="table table-sm table-hover mb-0">
-                                <thead class="table-light sticky-top">
-                                    <tr>
-                                        <th>Item</th>
-                                        <th>Qty</th>
-                                        <th>Price</th>
-                                        <th>Total</th>
-                                        <th style="width: 40px;"></th>
-                                    </tr>
-                                </thead>
-                                <tbody id="editOrderItemsBody"></tbody>
-                            </table>
-                        </div>
+                        <label class="form-label fw-bold text-dark small">Printer Type</label>
+                        <select class="form-select rounded-3 glass-input" id="settingsPrinterType"><option value="thermal">Thermal (80mm)</option><option value="standard">Standard</option></select>
                     </div>
-                    
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-bold text-dark">Subtotal</label>
-                            <input type="number" class="form-control rounded-3 glass-input" id="editOrderSubtotal" step="0.01" readonly>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-bold text-dark">Total</label>
-                            <input type="number" class="form-control rounded-3 glass-input fw-bold" id="editOrderTotal" step="0.01" readonly style="border-color: var(--olive);">
-                        </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-dark small">Copy Count</label>
+                        <select class="form-select rounded-3 glass-input" id="settingsPrintCopies"><option value="1">1 Copy</option><option value="2">2 Copies</option><option value="3">3 Copies</option></select>
                     </div>
+                    <button class="btn btn-outline-primary rounded-pill w-100 fw-bold" id="btnTestPrint"><i class="bi bi-printer-fill me-2"></i> Test Print</button>
                 </div>
-                <div class="modal-footer border-top border-secondary-subtle">
-                    <button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-olive rounded-pill px-4 fw-bold shadow-sm" onclick="saveEditedOrder()">
-                        <i class="bi bi-check-lg me-2"></i> Save Changes
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Add Item to Order Modal -->
-    <div class="modal fade" id="addItemToOrderModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content border-0 shadow-lg rounded-4 glass-modal">
-                <div class="modal-header border-bottom border-secondary-subtle">
-                    <h5 class="modal-title fw-bold header-title"><i class="bi bi-plus-circle me-2"></i>Add Item to Order</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <!-- 5. System Information -->
+                <div class="settings-card glass-panel rounded-4 p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="settings-icon bg-secondary-light"><i class="bi bi-info-circle-fill"></i></div>
+                        <div><h5 class="fw-bold m-0 header-title" style="font-size:1.05rem;">System Information</h5><small class="text-muted" style="font-size:0.75rem;">Version & system details</small></div>
+                    </div>
+                    <div class="system-info-item d-flex justify-content-between py-2 border-bottom border-secondary-subtle"><span class="text-muted small">System Version</span><span class="fw-bold small">OLIVIA POS v3.0</span></div>
+                    <div class="system-info-item d-flex justify-content-between py-2 border-bottom border-secondary-subtle"><span class="text-muted small">Database Status</span><span class="badge bg-success rounded-pill">Online</span></div>
+                    <div class="system-info-item d-flex justify-content-between py-2 border-bottom border-secondary-subtle"><span class="text-muted small">Total Products</span><span class="fw-bold small" id="settingsTotalProducts">0</span></div>
+                    <div class="system-info-item d-flex justify-content-between py-2 border-bottom border-secondary-subtle"><span class="text-muted small">Total Categories</span><span class="fw-bold small" id="settingsTotalCategories">0</span></div>
+                    <div class="system-info-item d-flex justify-content-between py-2"><span class="text-muted small">Total Orders</span><span class="fw-bold small" id="settingsTotalOrders">0</span></div>
                 </div>
-                <div class="modal-body p-4">
-                    <div class="search-bar position-relative mb-3">
-                        <i class="bi bi-search position-absolute search-icon" style="left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
-                        <input type="text" id="addItemSearchInput" class="form-control rounded-pill ps-5 glass-input" placeholder="Search products...">
+
+                <!-- 6. Data Management -->
+                <div class="settings-card glass-panel rounded-4 p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="settings-icon bg-success-light"><i class="bi bi-database-fill"></i></div>
+                        <div><h5 class="fw-bold m-0 header-title" style="font-size:1.05rem;">Data Management</h5><small class="text-muted" style="font-size:0.75rem;">Import, export, backup</small></div>
                     </div>
-                    
-                    <div class="categories-section mb-3">
-                        <div class="d-flex gap-2 overflow-auto pb-2" id="addItemCategoryContainer" style="flex-wrap: nowrap;"></div>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-success rounded-pill fw-bold" onclick="exportAllData()"><i class="bi bi-download me-2"></i> Export All Data</button>
+                        <button class="btn btn-outline-info rounded-pill fw-bold" onclick="importAllData()"><i class="bi bi-upload me-2"></i> Import Data</button>
+                        <button class="btn btn-outline-warning rounded-pill fw-bold" onclick="backupData()"><i class="bi bi-cloud-arrow-up me-2"></i> Create Backup</button>
                     </div>
-                    
-                    <div class="row g-2" id="addItemProductsGrid" style="max-height: 300px; overflow-y: auto;"></div>
-                    
-                    <div class="mt-3 p-3 rounded-3 border border-olive" id="addItemSelectedContainer" style="display: none;">
-                        <div class="row g-2 align-items-end">
-                            <div class="col-md-5">
-                                <label class="form-label small fw-bold text-dark">Selected Item</label>
-                                <input type="text" class="form-control rounded-3 glass-input" id="addItemSelectedName" readonly>
-                                <input type="hidden" id="addItemSelectedId">
-                                <input type="hidden" id="addItemSelectedIsUSD">
-                                <input type="hidden" id="addItemSelectedPrice">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label small fw-bold text-dark">Quantity</label>
-                                <input type="number" class="form-control rounded-3 glass-input" id="addItemQuantity" value="1" min="1">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label small fw-bold text-dark">Price ($)</label>
-                                <input type="number" class="form-control rounded-3 glass-input" id="addItemPrice" step="0.01" value="0">
-                            </div>
-                            <div class="col-md-1">
-                                <button class="btn btn-olive w-100" onclick="confirmAddItemToOrder()" title="Add Item">
-                                    <i class="bi bi-plus-lg"></i>
-                                </button>
-                            </div>
+                </div>
+
+                <!-- 7. Danger Zone (full width) -->
+                <div class="settings-card glass-panel rounded-4 p-4 border border-danger border-opacity-25 d-flex flex-column" style="grid-column: 1 / -1;">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="settings-icon bg-danger-light"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                        <div><h5 class="fw-bold m-0 text-danger header-title" style="font-size:1.05rem;">Danger Zone</h5><small class="text-muted" style="font-size:0.75rem;">Irreversible actions that will reset your data</small></div>
+                    </div>
+                    <div class="p-3 border border-danger border-opacity-25 rounded-3 bg-danger bg-opacity-10 text-center">
+                        <p class="mb-3 small text-danger fw-medium"><i class="bi bi-exclamation-circle me-1"></i> This will permanently delete all custom products, categories, orders, and purchases. Factory data will be restored.</p>
+                        <div class="d-flex gap-2 justify-content-center flex-wrap">
+                            <button class="btn btn-danger fw-bold rounded-pill" onclick="resetSystemData()"><i class="bi bi-exclamation-triangle-fill me-2"></i> Factory Reset Menu Data</button>
+                            <button class="btn btn-outline-danger rounded-pill fw-bold" onclick="confirmClearAllOrders()"><i class="bi bi-trash3-fill me-2"></i> Clear All Orders</button>
+                            <button class="btn btn-outline-danger rounded-pill fw-bold" onclick="confirmClearAllPurchases()"><i class="bi bi-cart-x me-2"></i> Clear All Purchases</button>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer border-top border-secondary-subtle">
-                    <button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Close</button>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Add Product Modal -->
-    <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg rounded-4 glass-modal">
-                <div class="modal-header border-bottom border-secondary-subtle">
-                    <h5 class="modal-title fw-bold header-title" id="productModalTitle">Add Product</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <form id="productForm">
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark">Product ID</label>
-                            <input type="text" class="form-control rounded-3 glass-input" id="prodId" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark">Name</label>
-                            <input type="text" class="form-control rounded-3 glass-input" id="prodName" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark">Category</label>
-                            <select class="form-select rounded-3 glass-input" id="prodCat" required></select>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark">Base Price</label>
-                            <input type="number" class="form-control rounded-3 glass-input" id="prodPrice" value="0" required>
-                        </div>
-                        <div class="form-check form-switch mt-4">
-                            <input class="form-check-input" type="checkbox" role="switch" id="prodAskServer">
-                            <label class="form-check-label small fw-medium" for="prodAskServer">Open Price (Ask Server)</label>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer border-top border-secondary-subtle">
-                    <button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-olive rounded-pill px-4 fw-bold shadow-sm" onclick="saveProduct()">Save Product</button>
-                </div>
-            </div>
-        </div>
-    </div>
+            </div><!-- /settings-grid -->
+        </div><!-- /view-settings -->
 
-    <!-- Edit Product Modal -->
-    <div class="modal fade" id="editProductModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg rounded-4 glass-modal">
-                <div class="modal-header border-bottom border-secondary-subtle">
-                    <h5 class="modal-title fw-bold header-title">Edit Product</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <form id="editProductForm">
-                        <input type="hidden" id="editCatIndex" value="-1">
-                        <input type="hidden" id="editItemIndex" value="-1">
-                        
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark">Product ID</label>
-                            <input type="text" class="form-control rounded-3 glass-input" id="editProdId" readonly>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark">Name</label>
-                            <input type="text" class="form-control rounded-3 glass-input" id="editProdName" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark">Price</label>
-                            <input type="number" class="form-control rounded-3 glass-input" id="editProdPrice" required>
-                        </div>
-                        <div class="form-check form-switch mt-4">
-                            <input class="form-check-input" type="checkbox" role="switch" id="editProdAskServer">
-                            <label class="form-check-label small fw-medium" for="editProdAskServer">Open Price (Ask Server)</label>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer border-top border-secondary-subtle">
-                    <button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-olive rounded-pill px-4 fw-bold shadow-sm" onclick="saveEditedProduct()">Update Product</button>
-                </div>
-            </div>
-        </div>
-    </div>
+    </div><!-- /content-wrapper -->
+</div><!-- /pos-layout -->
 
-    <!-- Add/Edit Category Modal -->
-    <div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg rounded-4 glass-modal">
-                <div class="modal-header border-bottom border-secondary-subtle">
-                    <h5 class="modal-title fw-bold header-title" id="catModalTitle">Add Category</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <form id="categoryForm">
-                        <input type="hidden" id="editCategoryIndex" value="-1">
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark">Category Name</label>
-                            <input type="text" class="form-control rounded-3 glass-input" id="catName" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark">Icon Class (e.g., bi-cup-hot)</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-info-circle"></i></span>
-                                <input type="text" class="form-control border-start-0 ps-0 rounded-end-3 glass-input" id="catIcon" value="bi-star">
-                            </div>
-                        </div>
-                        <div class="form-check form-switch mt-4">
-                            <input class="form-check-input" type="checkbox" role="switch" id="catIsUSD">
-                            <label class="form-check-label small fw-medium" for="catIsUSD">Items Priced in USD</label>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer border-top border-secondary-subtle">
-                    <button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-olive rounded-pill px-4 fw-bold shadow-sm" onclick="saveCategory()">Save Category</button>
-                </div>
-            </div>
-        </div>
-    </div>
+<!-- ============================================================
+     MODALS
+     ============================================================ -->
 
-    <!-- Add Purchase Modal -->
-    <div class="modal fade" id="purchaseModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content border-0 shadow-lg rounded-4 glass-modal">
-                <div class="modal-header border-bottom border-secondary-subtle">
-                    <h5 class="modal-title fw-bold header-title" id="purchaseModalTitle">
-                        <i class="bi bi-cart-plus me-2"></i>Add Purchase
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <form id="purchaseForm">
-                        <input type="hidden" id="editPurchaseIndex" value="-1">
-                        
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label small fw-bold text-dark">Supplier Name</label>
-                                <input type="text" class="form-control rounded-3 glass-input" id="purchaseSupplier" required placeholder="e.g., Al-Rawda Trading">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-bold text-dark">Date</label>
-                                <input type="date" class="form-control rounded-3 glass-input" id="purchaseDate" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-bold text-dark">Item Name</label>
-                                <input type="text" class="form-control rounded-3 glass-input" id="purchaseItem" required placeholder="e.g., Coffee Beans">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-bold text-dark">Category</label>
-                                <select class="form-select rounded-3 glass-input" id="purchaseCategory" required>
-                                    <option value="Ingredients">Ingredients</option>
-                                    <option value="Beverages">Beverages</option>
-                                    <option value="Packaging">Packaging</option>
-                                    <option value="Equipment">Equipment</option>
-                                    <option value="Cleaning Supplies">Cleaning Supplies</option>
-                                    <option value="Other">Other</option>
-                                </select>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold text-dark">Quantity</label>
-                                <input type="number" class="form-control rounded-3 glass-input" id="purchaseQty" value="1" min="1" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold text-dark">Unit Price (USD)</label>
-                                <input type="number" class="form-control rounded-3 glass-input" id="purchaseUnitPrice" step="0.01" value="0" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold text-dark">Total (USD)</label>
-                                <input type="text" class="form-control rounded-3 glass-input fw-bold" id="purchaseTotal" readonly style="color: var(--olive);">
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label small fw-bold text-dark">Notes</label>
-                                <textarea class="form-control rounded-3 glass-input" id="purchaseNotes" rows="2" placeholder="Additional details..."></textarea>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer border-top border-secondary-subtle">
-                    <button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-olive rounded-pill px-4 fw-bold shadow-sm" onclick="savePurchase()">
-                        <i class="bi bi-check-lg me-2"></i> Save Purchase
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
+<!-- Custom Alert -->
+<div class="modal fade" id="customAlertModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content border-0 shadow-lg rounded-4 glass-modal"><div class="modal-header border-bottom-0 pb-0 justify-content-center mt-2"><h5 class="modal-title fw-bold text-center w-100" id="alertModalTitle">Notice</h5></div><div class="modal-body text-center py-4"><p id="alertModalMessage" class="mb-0 fs-6 text-dark fw-medium"></p></div><div class="modal-footer border-top-0 pt-0 justify-content-center pb-3"><button type="button" class="btn btn-light rounded-pill px-4 fw-medium d-none border shadow-sm" id="btnAlertCancel" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-olive rounded-pill px-4 fw-bold shadow-sm" id="btnAlertConfirm" data-bs-dismiss="modal">Acknowledge</button></div></div></div></div>
 
-    <!-- Receipt Preview Modal -->
-    <div class="modal fade" id="receiptModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content border-0 shadow-lg rounded-4 bg-light">
-                <div class="modal-header border-bottom border-secondary-subtle">
-                    <h6 class="modal-title fw-bold text-dark"><i class="bi bi-receipt me-2"></i>Receipt Preview</h6>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-0 d-flex justify-content-center bg-secondary bg-opacity-10">
-                    <div class="receipt-paper shadow-sm my-3" id="receiptContent"></div>
-                </div>
-                <div class="modal-footer justify-content-center border-top border-secondary-subtle bg-white rounded-bottom-4">
-                    <button type="button" class="btn btn-light rounded-pill px-3 fw-medium border shadow-sm" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-dark rounded-pill px-4 fw-bold shadow-sm" id="btnPrintAction"><i class="bi bi-printer-fill me-2"></i> Print Ticket</button>
-                </div>
-            </div>
-        </div>
-    </div>
+<!-- Cash Payment -->
+<div class="modal fade" id="cashPaymentModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg rounded-4 glass-modal"><div class="modal-header border-bottom border-secondary-subtle"><h5 class="modal-title fw-bold header-title"><i class="bi bi-cash-stack me-2"></i>Cash Payment</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><div class="text-center mb-4"><div class="display-6 fw-bold text-olive" id="cashTotalAmount">$0.00</div><div class="text-muted small" id="cashTotalLBP">0 LBP</div></div><div class="mb-3"><label class="form-label fw-bold text-dark small">Amount Received (USD)</label><div class="input-group"><span class="input-group-text bg-light">$</span><input type="number" class="form-control rounded-end-3 glass-input" id="cashReceived" placeholder="0.00" step="0.01" min="0" value="0.00"></div></div><div class="mb-3"><label class="form-label fw-bold text-dark small">Change to Return</label><div class="input-group"><span class="input-group-text bg-light">$</span><input type="text" class="form-control rounded-end-3 glass-input" id="cashChange" readonly style="font-weight:bold;color:var(--olive);"></div></div><div class="text-center text-muted small" id="cashChangeLBP" style="display:none;">Change in LBP: <span class="fw-bold" id="cashChangeLBPAmount">0</span></div></div><div class="modal-footer border-top border-secondary-subtle"><button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm" id="btnConfirmCashPayment"><i class="bi bi-check-lg me-2"></i> Confirm Payment</button></div></div></div></div>
 
-    <!-- Hidden iframe for actual printing -->
-    <iframe id="printFrame" style="display:none;"></iframe>
+<!-- Order Details -->
+<div class="modal fade" id="orderDetailsModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content border-0 shadow-lg rounded-4 glass-modal"><div class="modal-header border-bottom border-secondary-subtle"><h5 class="modal-title fw-bold header-title"><i class="bi bi-receipt me-2"></i>Order Details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><div class="row g-3 mb-4"><div class="col-md-3"><label class="text-muted small fw-bold">Order #</label><div class="fw-bold fs-5" id="orderDetailsNumber">#001</div></div><div class="col-md-3"><label class="text-muted small fw-bold">Table</label><div class="fw-bold" id="orderDetailsTable">Table 56</div></div><div class="col-md-3"><label class="text-muted small fw-bold">Type</label><div class="fw-bold" id="orderDetailsType">Dine In</div></div><div class="col-md-3"><label class="text-muted small fw-bold">Status</label><div><span class="badge" id="orderDetailsStatus">Paid</span></div></div></div><div class="mb-3"><label class="text-muted small fw-bold">Items</label><div class="table-responsive rounded-3 border" style="max-height:300px;overflow-y:auto;"><table class="table table-sm table-hover mb-0"><thead class="table-light sticky-top"><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody id="orderDetailsItemsBody"></tbody></table></div></div><div class="row g-3"><div class="col-md-6"><label class="text-muted small fw-bold">Subtotal</label><div class="fw-bold" id="orderDetailsSubtotal">$0.00</div></div><div class="col-md-6"><label class="text-muted small fw-bold">Total</label><div class="fw-bold fs-5 text-olive" id="orderDetailsTotal">$0.00</div></div></div></div><div class="modal-footer border-top border-secondary-subtle"><button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Close</button><button type="button" class="btn btn-olive rounded-pill px-4 fw-bold shadow-sm" id="btnPrintOrderDetails"><i class="bi bi-printer-fill me-2"></i> Print Receipt</button></div></div></div></div>
 
-    <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="data.js"></script>
-    <script src="script.js"></script>
+<!-- Variant Selection -->
+<div class="modal fade" id="variantModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg rounded-4 glass-modal"><div class="modal-header border-bottom border-secondary-subtle"><h5 class="modal-title fw-bold header-title" id="variantModalTitle">Select Option</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body p-4"><p class="text-muted small fw-medium mb-3" id="variantModalDesc">Choose your preferred variation:</p><div class="variant-options d-grid gap-2" id="variantOptionsContainer"></div><div class="mt-4"><label for="itemNotes" class="form-label text-dark fw-bold small mb-2"><i class="bi bi-pencil-square me-1"></i>Special Instructions</label><textarea class="form-control rounded-3 glass-input" id="itemNotes" rows="2" placeholder="e.g. Extra ice, less sugar..."></textarea></div></div><div class="modal-footer border-top border-secondary-subtle"><button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-olive rounded-pill px-4 fw-bold shadow-sm" id="btnConfirmVariant">Add to Order</button></div></div></div></div>
+
+<!-- Edit Order -->
+<div class="modal fade" id="editOrderModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content border-0 shadow-lg rounded-4 glass-modal"><div class="modal-header border-bottom border-secondary-subtle"><h5 class="modal-title fw-bold header-title"><i class="bi bi-pencil-square me-2"></i>Edit Order</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><input type="hidden" id="editOrderIdInput"><div class="row g-3 mb-4"><div class="col-md-4"><label class="form-label small fw-bold text-dark">Order Type</label><select class="form-select rounded-3 glass-input" id="editOrderType"><option value="Dine In">Dine In</option><option value="Take Away">Take Away</option></select></div><div class="col-md-4"><label class="form-label small fw-bold text-dark">Table Number</label><select class="form-select rounded-3 glass-input" id="editOrderTable"></select></div><div class="col-md-4"><label class="form-label small fw-bold text-dark">Status</label><select class="form-select rounded-3 glass-input" id="editOrderStatus"><option value="Paid (Cash)">Paid (Cash)</option><option value="Hold">Hold</option><option value="Unpaid">Unpaid</option></select></div></div><div class="mb-3"><div class="d-flex justify-content-between align-items-center mb-2"><label class="form-label small fw-bold text-dark mb-0">Order Items</label><button class="btn btn-sm btn-olive rounded-pill" onclick="openAddItemToOrderModal()"><i class="bi bi-plus-lg"></i> Add Item</button></div><div class="table-responsive rounded-3 border" style="max-height:200px;overflow-y:auto;"><table class="table table-sm table-hover mb-0"><thead class="table-light sticky-top"><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th style="width:40px;"></th></tr></thead><tbody id="editOrderItemsBody"></tbody></table></div></div><div class="row g-3"><div class="col-md-6"><label class="form-label small fw-bold text-dark">Subtotal</label><input type="number" class="form-control rounded-3 glass-input" id="editOrderSubtotal" step="0.01" readonly></div><div class="col-md-6"><label class="form-label small fw-bold text-dark">Total</label><input type="number" class="form-control rounded-3 glass-input fw-bold" id="editOrderTotal" step="0.01" readonly style="border-color:var(--olive);"></div></div></div><div class="modal-footer border-top border-secondary-subtle"><button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-olive rounded-pill px-4 fw-bold shadow-sm" onclick="saveEditedOrder()"><i class="bi bi-check-lg me-2"></i> Save Changes</button></div></div></div></div>
+
+<!-- Add Item to Order -->
+<div class="modal fade" id="addItemToOrderModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content border-0 shadow-lg rounded-4 glass-modal"><div class="modal-header border-bottom border-secondary-subtle"><h5 class="modal-title fw-bold header-title"><i class="bi bi-plus-circle me-2"></i>Add Item to Order</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><div class="search-bar position-relative mb-3"><i class="bi bi-search position-absolute search-icon" style="left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);"></i><input type="text" id="addItemSearchInput" class="form-control rounded-pill ps-5 glass-input" placeholder="Search products..."></div><div class="categories-section mb-3"><div class="d-flex gap-2 overflow-auto pb-2" id="addItemCategoryContainer" style="flex-wrap:nowrap;"></div></div><div class="row g-2" id="addItemProductsGrid" style="max-height:300px;overflow-y:auto;"></div><div class="mt-3 p-3 rounded-3 border border-olive" id="addItemSelectedContainer" style="display:none;"><div class="row g-2 align-items-end"><div class="col-md-5"><label class="form-label small fw-bold text-dark">Selected Item</label><input type="text" class="form-control rounded-3 glass-input" id="addItemSelectedName" readonly><input type="hidden" id="addItemSelectedId"><input type="hidden" id="addItemSelectedIsUSD"><input type="hidden" id="addItemSelectedPrice"></div><div class="col-md-3"><label class="form-label small fw-bold text-dark">Quantity</label><input type="number" class="form-control rounded-3 glass-input" id="addItemQuantity" value="1" min="1"></div><div class="col-md-3"><label class="form-label small fw-bold text-dark">Price ($)</label><input type="number" class="form-control rounded-3 glass-input" id="addItemPrice" step="0.01" value="0"></div><div class="col-md-1"><button class="btn btn-olive w-100" onclick="confirmAddItemToOrder()" title="Add Item"><i class="bi bi-plus-lg"></i></button></div></div></div></div><div class="modal-footer border-top border-secondary-subtle"><button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Close</button></div></div></div></div>
+
+<!-- Add Product -->
+<div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg rounded-4 glass-modal"><div class="modal-header border-bottom border-secondary-subtle"><h5 class="modal-title fw-bold header-title" id="productModalTitle">Add Product</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><form id="productForm"><div class="mb-3"><label class="form-label small fw-bold text-dark">Product ID</label><input type="text" class="form-control rounded-3 glass-input" id="prodId" required></div><div class="mb-3"><label class="form-label small fw-bold text-dark">Name</label><input type="text" class="form-control rounded-3 glass-input" id="prodName" required></div><div class="mb-3"><label class="form-label small fw-bold text-dark">Category</label><select class="form-select rounded-3 glass-input" id="prodCat" required></select></div><div class="mb-3"><label class="form-label small fw-bold text-dark">Base Price</label><input type="number" class="form-control rounded-3 glass-input" id="prodPrice" value="0" required></div><div class="form-check form-switch mt-4"><input class="form-check-input" type="checkbox" role="switch" id="prodAskServer"><label class="form-check-label small fw-medium" for="prodAskServer">Open Price (Ask Server)</label></div></form></div><div class="modal-footer border-top border-secondary-subtle"><button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-olive rounded-pill px-4 fw-bold shadow-sm" onclick="saveProduct()">Save Product</button></div></div></div></div>
+
+<!-- Edit Product -->
+<div class="modal fade" id="editProductModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg rounded-4 glass-modal"><div class="modal-header border-bottom border-secondary-subtle"><h5 class="modal-title fw-bold header-title">Edit Product</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><form id="editProductForm"><input type="hidden" id="editCatIndex" value="-1"><input type="hidden" id="editItemIndex" value="-1"><div class="mb-3"><label class="form-label small fw-bold text-dark">Product ID</label><input type="text" class="form-control rounded-3 glass-input" id="editProdId" readonly></div><div class="mb-3"><label class="form-label small fw-bold text-dark">Name</label><input type="text" class="form-control rounded-3 glass-input" id="editProdName" required></div><div class="mb-3"><label class="form-label small fw-bold text-dark">Price</label><input type="number" class="form-control rounded-3 glass-input" id="editProdPrice" required></div><div class="form-check form-switch mt-4"><input class="form-check-input" type="checkbox" role="switch" id="editProdAskServer"><label class="form-check-label small fw-medium" for="editProdAskServer">Open Price (Ask Server)</label></div></form></div><div class="modal-footer border-top border-secondary-subtle"><button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-olive rounded-pill px-4 fw-bold shadow-sm" onclick="saveEditedProduct()">Update Product</button></div></div></div></div>
+
+<!-- Add/Edit Category -->
+<div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg rounded-4 glass-modal"><div class="modal-header border-bottom border-secondary-subtle"><h5 class="modal-title fw-bold header-title" id="catModalTitle">Add Category</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><form id="categoryForm"><input type="hidden" id="editCategoryIndex" value="-1"><div class="mb-3"><label class="form-label small fw-bold text-dark">Category Name</label><input type="text" class="form-control rounded-3 glass-input" id="catName" required></div><div class="mb-3"><label class="form-label small fw-bold text-dark">Icon Class (e.g., bi-cup-hot)</label><div class="input-group"><span class="input-group-text bg-light border-end-0"><i class="bi bi-info-circle"></i></span><input type="text" class="form-control border-start-0 ps-0 rounded-end-3 glass-input" id="catIcon" value="bi-star"></div></div><div class="form-check form-switch mt-4"><input class="form-check-input" type="checkbox" role="switch" id="catIsUSD"><label class="form-check-label small fw-medium" for="catIsUSD">Items Priced in USD</label></div></form></div><div class="modal-footer border-top border-secondary-subtle"><button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-olive rounded-pill px-4 fw-bold shadow-sm" onclick="saveCategory()">Save Category</button></div></div></div></div>
+
+<!-- Add Purchase -->
+<div class="modal fade" id="purchaseModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content border-0 shadow-lg rounded-4 glass-modal"><div class="modal-header border-bottom border-secondary-subtle"><h5 class="modal-title fw-bold header-title" id="purchaseModalTitle"><i class="bi bi-cart-plus me-2"></i>Add Purchase</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><form id="purchaseForm"><input type="hidden" id="editPurchaseIndex" value="-1"><div class="row g-3"><div class="col-md-6"><label class="form-label small fw-bold text-dark">Supplier Name</label><input type="text" class="form-control rounded-3 glass-input" id="purchaseSupplier" required placeholder="e.g., Al-Rawda Trading"></div><div class="col-md-6"><label class="form-label small fw-bold text-dark">Date</label><input type="date" class="form-control rounded-3 glass-input" id="purchaseDate" required></div><div class="col-md-6"><label class="form-label small fw-bold text-dark">Item Name</label><input type="text" class="form-control rounded-3 glass-input" id="purchaseItem" required placeholder="e.g., Coffee Beans"></div><div class="col-md-6"><label class="form-label small fw-bold text-dark">Category</label><select class="form-select rounded-3 glass-input" id="purchaseCategory" required><option value="Ingredients">Ingredients</option><option value="Beverages">Beverages</option><option value="Packaging">Packaging</option><option value="Equipment">Equipment</option><option value="Cleaning Supplies">Cleaning Supplies</option><option value="Other">Other</option></select></div><div class="col-md-4"><label class="form-label small fw-bold text-dark">Quantity</label><input type="number" class="form-control rounded-3 glass-input" id="purchaseQty" value="1" min="1" required></div><div class="col-md-4"><label class="form-label small fw-bold text-dark">Unit Price (USD)</label><input type="number" class="form-control rounded-3 glass-input" id="purchaseUnitPrice" step="0.01" value="0" required></div><div class="col-md-4"><label class="form-label small fw-bold text-dark">Total (USD)</label><input type="text" class="form-control rounded-3 glass-input fw-bold" id="purchaseTotal" readonly style="color:var(--olive);"></div><div class="col-12"><label class="form-label small fw-bold text-dark">Notes</label><textarea class="form-control rounded-3 glass-input" id="purchaseNotes" rows="2" placeholder="Additional details..."></textarea></div></div></form></div><div class="modal-footer border-top border-secondary-subtle"><button type="button" class="btn btn-light rounded-pill px-4 fw-medium border shadow-sm" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-olive rounded-pill px-4 fw-bold shadow-sm" onclick="savePurchase()"><i class="bi bi-check-lg me-2"></i> Save Purchase</button></div></div></div></div>
+
+<!-- Receipt Preview -->
+<div class="modal fade" id="receiptModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content border-0 shadow-lg rounded-4 bg-light"><div class="modal-header border-bottom border-secondary-subtle"><h6 class="modal-title fw-bold text-dark"><i class="bi bi-receipt me-2"></i>Receipt Preview</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-0 d-flex justify-content-center bg-secondary bg-opacity-10"><div class="receipt-paper shadow-sm my-3" id="receiptContent"></div></div><div class="modal-footer justify-content-center border-top border-secondary-subtle bg-white rounded-bottom-4"><button type="button" class="btn btn-light rounded-pill px-3 fw-medium border shadow-sm" data-bs-dismiss="modal">Close</button><button type="button" class="btn btn-dark rounded-pill px-4 fw-bold shadow-sm" id="btnPrintAction"><i class="bi bi-printer-fill me-2"></i> Print Ticket</button></div></div></div></div>
+
+<!-- Print Frame -->
+<iframe id="printFrame" style="display:none;"></iframe>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- data.js and script.js are expected to be present -->
+<script src="data.js"></script>
+<script src="script.js"></script>
 </body>
 </html>

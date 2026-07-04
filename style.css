@@ -1,6 +1,7 @@
-/* ==========================================
+/* ============================================================
    COMPLETE STYLES - OLIVIA COFFEE POS v3.0
-   ========================================== */
+   REDESIGNED SETTINGS + FULL SCREEN
+   ============================================================ */
 
 :root {
     --olive: #556B2F;
@@ -8,33 +9,31 @@
     --olive-light: #8BA86C;
     --olive-gold: #C4A35A;
     --olive-cream: #F5F0E8;
-    --olive-warm: #E8DCC8;
     --olive-glass: rgba(85, 107, 47, 0.08);
-    
     --primary-color: var(--olive);
     --primary-hover: var(--olive-dark);
     --primary-light: var(--olive-light);
-    
+
     --bg-light: #EDE8DE;
     --bg-card: rgba(245, 240, 232, 0.92);
     --text-dark: #2C241C;
     --text-muted: #7A6B5A;
     --border-color: rgba(85, 107, 47, 0.12);
-    
+
     --table-header-bg: rgba(85, 107, 47, 0.06);
     --table-hover-bg: rgba(85, 107, 47, 0.04);
     --table-stripe-bg: rgba(85, 107, 47, 0.02);
-    
+
     --sidebar-width: 210px;
     --cart-width: 360px;
-    
+
     --glass-shadow: 0 8px 32px 0 rgba(85, 107, 47, 0.08);
     --glass-border: 1px solid rgba(245, 240, 232, 0.8);
     --hover-shadow: 0 12px 30px rgba(85, 107, 47, 0.12);
-    
+
     --transition-fast: 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
     --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    
+
     --radius-sm: 8px;
     --radius-md: 16px;
     --radius-lg: 24px;
@@ -50,31 +49,27 @@
     --table-header-bg: rgba(139, 168, 108, 0.06);
     --table-hover-bg: rgba(139, 168, 108, 0.04);
     --table-stripe-bg: rgba(139, 168, 108, 0.02);
-    
+
     --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
     --glass-border: 1px solid rgba(139, 168, 108, 0.06);
     --hover-shadow: 0 12px 30px rgba(139, 168, 108, 0.06);
 }
 
-/* Theme Color Overrides - Applied via JavaScript */
-.theme-olive { --primary-color: #556B2F; --olive: #556B2F; --olive-dark: #3d4f24; --olive-light: #8BA86C; }
-.theme-darkblue { --primary-color: #2C3E50; --olive: #2C3E50; --olive-dark: #1a252f; --olive-light: #5D7B93; }
-.theme-brown { --primary-color: #8B4513; --olive: #8B4513; --olive-dark: #5a2d0c; --olive-light: #B8860B; }
-.theme-forest { --primary-color: #4A6741; --olive: #4A6741; --olive-dark: #2f4229; --olive-light: #7A9A6E; }
-.theme-purple { --primary-color: #6B3FA0; --olive: #6B3FA0; --olive-dark: #4a2a6e; --olive-light: #9B6BC4; }
-.theme-rose { --primary-color: #B76E79; --olive: #B76E79; --olive-dark: #8f505a; --olive-light: #D4A0A8; }
-.theme-beige { --primary-color: #D4A373; --olive: #D4A373; --olive-dark: #b8875a; --olive-light: #E8C99E; }
-.theme-teal { --primary-color: #2B5B84; --olive: #2B5B84; --olive-dark: #1a3d5a; --olive-light: #5A8EB8; }
-.theme-violet { --primary-color: #8A2BE2; --olive: #8A2BE2; --olive-dark: #6a1fb5; --olive-light: #B86AEF; }
-.theme-seagreen { --primary-color: #20B2AA; --olive: #20B2AA; --olive-dark: #17817a; --olive-light: #5CD4CC; }
-.theme-orange { --primary-color: #FF6B35; --olive: #FF6B35; --olive-dark: #d15428; --olive-light: #FF9B73; }
-.theme-red { --primary-color: #C41E3A; --olive: #C41E3A; --olive-dark: #94162c; --olive-light: #D96074; }
+/* Theme Color Overrides */
+.theme-olive   { --primary-color: #556B2F; --olive: #556B2F; --olive-dark: #3d4f24; --olive-light: #8BA86C; }
+.theme-darkblue{ --primary-color: #2C3E50; --olive: #2C3E50; --olive-dark: #1a252f; --olive-light: #5D7B93; }
+.theme-brown   { --primary-color: #8B4513; --olive: #8B4513; --olive-dark: #5a2d0c; --olive-light: #B8860B; }
+.theme-forest  { --primary-color: #4A6741; --olive: #4A6741; --olive-dark: #2f4229; --olive-light: #7A9A6E; }
+.theme-purple  { --primary-color: #6B3FA0; --olive: #6B3FA0; --olive-dark: #4a2a6e; --olive-light: #9B6BC4; }
+.theme-rose    { --primary-color: #B76E79; --olive: #B76E79; --olive-dark: #8f505a; --olive-light: #D4A0A8; }
+.theme-beige   { --primary-color: #D4A373; --olive: #D4A373; --olive-dark: #b8875a; --olive-light: #E8C99E; }
+.theme-teal    { --primary-color: #2B5B84; --olive: #2B5B84; --olive-dark: #1a3d5a; --olive-light: #5A8EB8; }
+.theme-violet  { --primary-color: #8A2BE2; --olive: #8A2BE2; --olive-dark: #6a1fb5; --olive-light: #B86AEF; }
+.theme-seagreen{ --primary-color: #20B2AA; --olive: #20B2AA; --olive-dark: #17817a; --olive-light: #5CD4CC; }
+.theme-orange  { --primary-color: #FF6B35; --olive: #FF6B35; --olive-dark: #d15428; --olive-light: #FF9B73; }
+.theme-red     { --primary-color: #C41E3A; --olive: #C41E3A; --olive-dark: #94162c; --olive-light: #D96074; }
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
     font-family: 'Inter', sans-serif;
@@ -167,6 +162,7 @@ body {
 .text-olive-light { color: var(--olive-light) !important; }
 .bg-opacity-10 { --bs-bg-opacity: 0.1; }
 .border-olive { border-color: var(--olive) !important; }
+
 .btn-olive {
     background: linear-gradient(135deg, var(--olive), var(--olive-dark));
     color: #fff;
@@ -323,7 +319,9 @@ body {
     box-shadow: 0 0 0 3px rgba(139, 168, 108, 0.15) !important;
 }
 
-/* Layout */
+/* ============================================================
+   LAYOUT
+   ============================================================ */
 .pos-layout {
     height: 100vh;
     overflow: hidden;
@@ -333,7 +331,9 @@ body {
     overflow: hidden;
 }
 
-/* Sidebar */
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
 .sidebar {
     width: var(--sidebar-width);
     z-index: 10;
@@ -424,7 +424,6 @@ body {
     color: #1A1A16;
 }
 
-/* Sidebar Badge */
 #activeOrdersBadge {
     position: relative;
     top: -1px;
@@ -437,7 +436,9 @@ body {
     100% { transform: scale(1); }
 }
 
-/* Categories - Grid Layout */
+/* ============================================================
+   CATEGORIES
+   ============================================================ */
 .categories-section {
     position: relative;
 }
@@ -474,7 +475,9 @@ body {
     color: #1A1A16;
 }
 
-/* Product Cards */
+/* ============================================================
+   PRODUCT CARDS
+   ============================================================ */
 .product-card {
     background: var(--bg-card);
     border-radius: var(--radius-md);
@@ -554,7 +557,9 @@ body {
     box-shadow: 0 4px 15px rgba(85, 107, 47, 0.3);
 }
 
-/* Cart Sidebar */
+/* ============================================================
+   CART SIDEBAR
+   ============================================================ */
 .cart-sidebar {
     width: var(--cart-width);
     z-index: 10;
@@ -576,7 +581,6 @@ body {
     color: #1A1A16 !important;
 }
 
-/* Cart Items */
 .cart-item {
     background: transparent;
     border-bottom: 1px dashed var(--border-color);
@@ -677,7 +681,9 @@ body {
     transform: scale(0.95);
 }
 
-/* Tables - Olive Theme */
+/* ============================================================
+   TABLES
+   ============================================================ */
 .data-table-container {
     overflow: auto;
     position: relative;
@@ -768,7 +774,9 @@ body {
     background: rgba(139, 168, 108, 0.04);
 }
 
-/* Stat Cards */
+/* ============================================================
+   STAT CARDS
+   ============================================================ */
 .stat-card {
     transition: all var(--transition-smooth);
     position: relative;
@@ -814,7 +822,9 @@ body {
     background: rgba(220, 53, 69, 0.15) !important;
 }
 
-/* Variant Radio Buttons */
+/* ============================================================
+   VARIANT RADIO
+   ============================================================ */
 .variant-option-label {
     display: block;
     padding: 10px 14px;
@@ -843,7 +853,9 @@ body {
     box-shadow: 0 4px 12px rgba(139, 168, 108, 0.12);
 }
 
-/* Animations */
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
 .fade-in {
     animation: fadeIn 0.35s ease-in-out;
 }
@@ -852,7 +864,9 @@ body {
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* Receipt Paper */
+/* ============================================================
+   RECEIPT PAPER
+   ============================================================ */
 .receipt-paper {
     background: #ffffff;
     font-family: 'Courier New', Courier, monospace;
@@ -1038,7 +1052,9 @@ body {
     font-weight: 600;
 }
 
-/* Chart Containers */
+/* ============================================================
+   CHARTS
+   ============================================================ */
 .chart-container {
     position: relative;
     height: 250px;
@@ -1100,7 +1116,9 @@ body {
     background: rgba(255, 255, 255, 0.05) !important;
 }
 
-/* Day Management */
+/* ============================================================
+   DAY MANAGEMENT
+   ============================================================ */
 .day-management {
     background: var(--bg-card);
     border: var(--glass-border);
@@ -1116,7 +1134,9 @@ body {
     background: rgba(255,255,255,0.06);
 }
 
-/* Report Filters */
+/* ============================================================
+   REPORT FILTERS
+   ============================================================ */
 .report-filter {
     transition: all var(--transition-fast);
 }
@@ -1131,7 +1151,9 @@ body {
     border-color: var(--olive-light);
 }
 
-/* Search Bars */
+/* ============================================================
+   SEARCH BARS
+   ============================================================ */
 .search-bar-container {
     display: flex;
     align-items: center;
@@ -1166,7 +1188,9 @@ body {
     opacity: 0.3;
 }
 
-/* Sidebar Toggle */
+/* ============================================================
+   SIDEBAR TOGGLE
+   ============================================================ */
 .sidebar-toggle {
     background: var(--olive);
     color: #fff;
@@ -1203,60 +1227,45 @@ body {
     transform: rotate(180deg);
 }
 
-/* ============================================
-   SETTINGS PAGE - FIX TITLE ALIGNMENT
-   ============================================ */
+/* ============================================================
+   SETTINGS PAGE — REDESIGNED
+   ============================================================ */
 
-/* Settings page header - full width, properly aligned */
-#view-settings .mb-4 {
+/* Settings page header */
+#view-settings .settings-header {
+    width: 100%;
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    margin-bottom: 1.75rem !important;
-    padding-bottom: 0.5rem;
+    padding-bottom: 0.75rem;
     border-bottom: 1px solid var(--border-color);
-    width: 100%;
+    margin-bottom: 1.75rem !important;
 }
 
-#view-settings .mb-4 > div {
-    flex: 1;
-    min-width: 200px;
-}
-
-#view-settings .mb-4 .header-title {
+#view-settings .settings-header .header-title {
     font-family: 'Outfit', sans-serif;
     font-weight: 800;
     letter-spacing: -0.02em;
     font-size: 1.5rem;
-    margin-bottom: 0.1rem;
 }
 
-#view-settings .mb-4 .text-muted {
-    font-size: 0.85rem;
-    margin-bottom: 0;
-}
-
-/* Dark mode adjustments for settings header */
-[data-theme="dark"] #view-settings .mb-4 {
-    border-bottom-color: rgba(255, 255, 255, 0.06);
-}
-
-/* Settings page cards - consistent styling */
-#view-settings .glass-panel {
+/* Settings grid cards */
+.settings-card {
     transition: all var(--transition-smooth);
+    background: var(--bg-card);
+    border: var(--glass-border);
+    box-shadow: var(--glass-shadow);
 }
-
-#view-settings .glass-panel:hover {
-    transform: translateY(-2px);
+.settings-card:hover {
+    transform: translateY(-3px);
     box-shadow: var(--hover-shadow);
 }
 
-/* Settings page stat icons */
-#view-settings .stat-icon-sm {
-    width: 44px;
-    height: 44px;
+.settings-icon {
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -1264,203 +1273,69 @@ body {
     font-size: 1.3rem;
     flex-shrink: 0;
 }
+.settings-icon.bg-olive-light   { background: rgba(85, 107, 47, 0.12); color: #556B2F; }
+.settings-icon.bg-info-light    { background: rgba(13, 202, 240, 0.12); color: #0dcaf0; }
+.settings-icon.bg-warning-light { background: rgba(255, 193, 7, 0.12); color: #ffc107; }
+.settings-icon.bg-primary-light { background: rgba(13, 110, 253, 0.12); color: #0d6efd; }
+.settings-icon.bg-secondary-light { background: rgba(108, 117, 125, 0.12); color: #6c757d; }
+.settings-icon.bg-danger-light  { background: rgba(220, 53, 69, 0.12); color: #dc3545; }
+.settings-icon.bg-success-light { background: rgba(25, 135, 84, 0.12); color: #198754; }
 
-/* Danger zone specific */
+[data-theme="dark"] .settings-icon.bg-olive-light   { background: rgba(85, 107, 47, 0.25); }
+[data-theme="dark"] .settings-icon.bg-info-light    { background: rgba(13, 202, 240, 0.2); }
+[data-theme="dark"] .settings-icon.bg-warning-light { background: rgba(255, 193, 7, 0.2); }
+[data-theme="dark"] .settings-icon.bg-primary-light { background: rgba(13, 110, 253, 0.2); }
+[data-theme="dark"] .settings-icon.bg-secondary-light { background: rgba(108, 117, 125, 0.2); }
+[data-theme="dark"] .settings-icon.bg-danger-light  { background: rgba(220, 53, 69, 0.2); }
+[data-theme="dark"] .settings-icon.bg-success-light { background: rgba(25, 135, 84, 0.2); }
+
+/* System info items */
+.system-info-item {
+    padding: 10px 0;
+    transition: background var(--transition-fast);
+}
+.system-info-item:hover {
+    background: var(--olive-glass);
+}
+[data-theme="dark"] .system-info-item:hover {
+    background: rgba(139, 168, 108, 0.04);
+}
+
+/* Danger Zone special styling */
 #view-settings .border-danger {
     border-color: rgba(220, 53, 69, 0.3) !important;
 }
-
-/* ============================================
-   SIDEBAR TOGGLE FIXES
-   ============================================ */
-
-/* Sidebar Toggle Button - Position and styling */
-.sidebar-toggle {
-    background: var(--olive);
-    color: #fff;
-    border: none;
-    border-radius: 50%;
-    width: 38px;
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all var(--transition-smooth);
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(85, 107, 47, 0.15);
-    position: relative;
-    z-index: 5;
-    flex-shrink: 0;
+#view-settings .bg-danger.bg-opacity-10 {
+    background: rgba(220, 53, 69, 0.05) !important;
 }
 
-.sidebar-toggle:hover {
-    background: var(--olive-dark);
-    transform: scale(1.05);
-    box-shadow: 0 4px 15px rgba(85, 107, 47, 0.25);
+/* ============================================================
+   MOBILE SIDEBAR
+   ============================================================ */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    backdrop-filter: blur(4px);
+    transition: opacity 0.3s ease;
+}
+.sidebar-overlay.active {
+    display: block;
 }
 
-.sidebar-toggle:active {
-    transform: scale(0.95);
-}
-
-.sidebar-toggle i {
-    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    font-size: 1.2rem;
-}
-
-/* Rotate animation when sidebar is collapsed */
-.sidebar.collapsed .sidebar-toggle i {
-    transform: rotate(180deg);
-}
-
-/* Dark mode toggle */
-[data-theme="dark"] .sidebar-toggle {
-    background: var(--olive-light);
-    color: #1A1A16;
-    box-shadow: 0 2px 8px rgba(139, 168, 108, 0.15);
-}
-
-[data-theme="dark"] .sidebar-toggle:hover {
-    background: var(--olive);
-    color: #fff;
-    box-shadow: 0 4px 15px rgba(139, 168, 108, 0.25);
-}
-
-/* Sidebar collapsed state - better spacing */
-.sidebar.collapsed {
-    width: 70px !important;
-    min-width: 70px !important;
-    max-width: 70px !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.sidebar.collapsed .logo-area {
-    margin-bottom: 12px !important;
-}
-
-.sidebar.collapsed .logo-icon {
-    width: 40px;
-    height: 40px;
-    margin: 0 auto 4px !important;
-}
-
-.sidebar.collapsed .logo-icon i {
-    font-size: 1.2rem;
-}
-
-.sidebar.collapsed .brand-name,
-.sidebar.collapsed .brand-location,
-.sidebar.collapsed .nav-text,
-.sidebar.collapsed .user-profile-area .nav-text,
-.sidebar.collapsed #activeOrdersBadge {
+.mobile-top-bar {
     display: none !important;
 }
-
-.sidebar.collapsed .nav-link {
-    text-align: center !important;
-    justify-content: center !important;
-    padding: 12px 8px !important;
-    border-radius: 12px;
-}
-
-.sidebar.collapsed .nav-link i {
-    margin-right: 0 !important;
-    font-size: 1.4rem;
-}
-
-.sidebar.collapsed .nav-link::before {
-    display: none;
-}
-
-.sidebar.collapsed .user-profile-area {
-    padding: 8px 4px !important;
-}
-
-.sidebar.collapsed .user-profile-area .small {
-    font-size: 0.6rem !important;
-}
-
-.sidebar.collapsed .user-profile-area .badge {
-    font-size: 0.5rem !important;
-}
-
-/* ============================================
-   CASH PAYMENT MODAL FIXES - ENHANCED
-   ============================================ */
-
-#cashPaymentModal .modal-body {
-    padding: 1.5rem;
-}
-
-#cashPaymentModal .display-6 {
-    font-size: 2.5rem;
-    font-weight: 700;
-    font-family: 'Outfit', sans-serif;
-}
-
-#cashPaymentModal .input-group-text {
-    background: var(--bg-light);
-    border-color: var(--border-color);
-    font-weight: 600;
-}
-
-#cashPaymentModal .form-control {
-    font-size: 1.1rem;
-    font-weight: 600;
-}
-
-#cashPaymentModal .form-control:focus {
-    border-color: var(--olive);
-    box-shadow: 0 0 0 3px rgba(85, 107, 47, 0.15);
-}
-
-#cashPaymentModal #cashChange {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--olive);
-}
-
-#cashPaymentModal #cashChangeLBP {
-    font-size: 0.9rem;
-    font-weight: 600;
-}
-
-#cashPaymentModal #cashChangeLBPAmount {
-    color: var(--olive);
-    font-size: 1.1rem;
-}
-
-[data-theme="dark"] #cashPaymentModal .input-group-text {
-    background: rgba(0, 0, 0, 0.25);
-    border-color: var(--border-color);
-}
-
-/* Cash received input highlight */
-#cashReceived:focus {
-    border-color: var(--olive) !important;
-    box-shadow: 0 0 0 3px rgba(85, 107, 47, 0.15) !important;
-}
-
-/* Payment confirmation button */
-#btnConfirmCashPayment {
-    font-size: 1.1rem;
-    padding: 10px 30px;
-}
-
-#btnConfirmCashPayment:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* ============================================
-   MOBILE SIDEBAR FIXES
-   ============================================ */
 
 @media (max-width: 991.98px) {
     .sidebar-toggle {
         display: none !important;
     }
-    
     .sidebar {
         position: fixed !important;
         left: 0;
@@ -1476,18 +1351,14 @@ body {
         overflow-y: auto !important;
         height: 100vh !important;
     }
-    
     .sidebar.open {
         transform: translateX(0);
     }
-    
-    /* When mobile sidebar is open, keep full width */
     .sidebar.open.collapsed {
         width: 280px !important;
         min-width: 280px !important;
         max-width: 280px !important;
     }
-    
     .sidebar.open.collapsed .logo-area h3,
     .sidebar.open.collapsed .logo-area .brand-location,
     .sidebar.open.collapsed .nav-text,
@@ -1495,35 +1366,18 @@ body {
     .sidebar.open.collapsed #activeOrdersBadge {
         display: inline !important;
     }
-    
     .sidebar.open.collapsed .nav-link {
         text-align: left !important;
         justify-content: flex-start !important;
         padding: 10px 16px !important;
     }
-    
     .sidebar.open.collapsed .nav-link i {
         margin-right: 8px !important;
         font-size: 1rem;
     }
-    
-    .sidebar-overlay {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0, 0, 0, 0.5);
-        z-index: 999;
-        backdrop-filter: blur(4px);
-        transition: opacity 0.3s ease;
-    }
-    
     .sidebar-overlay.active {
         display: block;
     }
-    
     .mobile-top-bar {
         display: flex !important;
         align-items: center;
@@ -1535,7 +1389,6 @@ body {
         width: 100%;
         padding: 8px 12px !important;
     }
-    
     .mobile-top-bar #mobileSidebarToggle {
         background: var(--olive);
         color: #fff;
@@ -1549,24 +1402,23 @@ body {
         transition: all 0.3s ease;
         cursor: pointer;
     }
-    
     .mobile-top-bar #mobileSidebarToggle:hover {
         background: var(--olive-dark);
         transform: scale(1.05);
     }
-    
     [data-theme="dark"] .mobile-top-bar #mobileSidebarToggle {
         background: var(--olive-light);
         color: #1A1A16;
     }
-    
     [data-theme="dark"] .mobile-top-bar #mobileSidebarToggle:hover {
         background: var(--olive);
         color: #fff;
     }
 }
 
-/* Responsive */
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
 @media (max-width: 1199.98px) {
     :root {
         --cart-width: 300px;
@@ -1575,56 +1427,6 @@ body {
 }
 
 @media (max-width: 991.98px) {
-    .sidebar {
-        position: fixed !important;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        z-index: 1000;
-        transform: translateX(-100%);
-        transition: transform 0.3s ease;
-        border-radius: 0 !important;
-        width: 280px !important;
-        min-width: 280px !important;
-        max-width: 280px !important;
-        overflow-y: auto !important;
-        height: 100vh !important;
-    }
-    .sidebar.open {
-        transform: translateX(0);
-    }
-    .sidebar.collapsed {
-        width: 280px !important;
-        min-width: 280px !important;
-        max-width: 280px !important;
-    }
-    .sidebar.collapsed .logo-area h3,
-    .sidebar.collapsed .logo-area .brand-location,
-    .sidebar.collapsed .nav-text,
-    .sidebar.collapsed .user-profile-area .nav-text,
-    .sidebar.collapsed #activeOrdersBadge {
-        display: inline !important;
-    }
-    .sidebar.collapsed .nav-link {
-        text-align: left !important;
-        justify-content: flex-start !important;
-    }
-    .sidebar.collapsed .nav-link i {
-        margin-right: 8px !important;
-    }
-    .sidebar.collapsed .user-profile-area .small {
-        font-size: 0.8rem !important;
-    }
-    .mobile-top-bar {
-        display: flex !important;
-        align-items: center;
-    }
-    .sidebar-overlay.active {
-        display: block;
-    }
-    .sidebar-toggle {
-        display: none !important;
-    }
     .content-wrapper {
         width: 100% !important;
         flex-direction: column !important;
@@ -1647,45 +1449,6 @@ body {
         overflow-y: auto;
         height: 100vh;
     }
-    .sidebar .nav-link {
-        white-space: nowrap;
-        margin-bottom: 0;
-        margin-right: 2px;
-        padding: 10px 16px;
-        font-size: 0.85rem;
-    }
-    .sidebar .nav-link i {
-        margin-right: 8px !important;
-    }
-    .user-profile-area {
-        display: block !important;
-    }
-    .logo-area {
-        margin-bottom: 12px !important;
-        margin-right: 0 !important;
-        display: block !important;
-    }
-    .logo-icon {
-        width: 44px;
-        height: 44px;
-        margin: 0 auto 8px !important;
-    }
-    .logo-icon i {
-        font-size: 1.3rem;
-    }
-    .brand-name {
-        font-size: 1.2rem !important;
-    }
-    .brand-location {
-        display: block !important;
-    }
-    .sidebar ul {
-        flex-direction: column !important;
-        margin-bottom: 16px !important;
-        flex-wrap: nowrap;
-        overflow-x: visible;
-        gap: 2px;
-    }
     .data-table-container {
         max-height: 50vh;
     }
@@ -1703,17 +1466,6 @@ body {
     .day-management .vr {
         display: none !important;
     }
-    .stat-card-hover .d-flex {
-        flex-direction: row !important;
-    }
-    #activeOrdersBadge {
-        font-size: 0.6rem !important;
-        padding: 3px 7px !important;
-    }
-    .btn-group .btn {
-        font-size: 0.7rem !important;
-        padding: 5px 10px !important;
-    }
     .receipt-paper {
         width: 100%;
         max-width: 80mm;
@@ -1730,9 +1482,6 @@ body {
         overflow-x: auto;
         padding-bottom: 8px;
     }
-    .search-bar-container .search-bar {
-        min-width: 150px;
-    }
 }
 
 @media (max-width: 575.98px) {
@@ -1744,13 +1493,6 @@ body {
         width: 100% !important;
         min-width: 100% !important;
         max-width: 100% !important;
-    }
-    .sidebar .nav-link {
-        padding: 8px 14px;
-        font-size: 0.8rem;
-    }
-    .sidebar .nav-link i {
-        font-size: 1rem;
     }
     .category-btn {
         padding: 5px 14px;
@@ -1781,9 +1523,6 @@ body {
     }
     .stat-card h3 {
         font-size: 1.1rem;
-    }
-    .stat-card h6 {
-        font-size: 0.7rem;
     }
     .custom-table thead th,
     .custom-table td {
@@ -1830,36 +1569,11 @@ body {
         font-size: 0.7rem;
         padding: 4px 10px;
     }
-    .stat-card-hover .stat-icon-sm {
-        width: 32px;
-        height: 32px;
-        font-size: 0.9rem;
-    }
-    .stat-card-hover h4 {
-        font-size: 1rem;
-    }
-    .stat-card-hover h6 {
-        font-size: 0.6rem;
-    }
     #customDateRange .row {
         flex-direction: column;
     }
     #customDateRange .col-md-4 {
         width: 100%;
-    }
-    #activeOrdersBadge {
-        font-size: 0.5rem !important;
-        padding: 2px 5px !important;
-    }
-    .btn-group .btn {
-        font-size: 0.6rem !important;
-        padding: 3px 6px !important;
-    }
-    .chart-container {
-        height: 180px;
-    }
-    #revenueChart, #distributionChart {
-        max-height: 180px;
     }
     .search-bar-container {
         flex-direction: row;
@@ -1873,57 +1587,35 @@ body {
         font-size: 0.65rem;
         padding: 3px 8px;
     }
-    
-    /* Cash payment modal mobile */
-    #cashPaymentModal .modal-dialog {
-        margin: 8px;
-    }
-    #cashPaymentModal .display-6 {
-        font-size: 1.8rem;
-    }
-    #cashPaymentModal .form-control {
-        font-size: 0.95rem;
-    }
-    #cashPaymentModal #btnConfirmCashPayment {
-        font-size: 0.95rem;
-        padding: 8px 20px;
-    }
-    
-    /* Settings page mobile - matches other pages */
-    #view-settings .mb-4 {
+    /* Settings mobile */
+    #view-settings .settings-header {
         flex-direction: column;
         align-items: flex-start !important;
         gap: 8px;
-        margin-bottom: 1.25rem !important;
     }
-    
-    #view-settings .mb-4 .btn-olive {
+    #view-settings .settings-header .btn {
         width: 100%;
         text-align: center;
     }
-    
-    #view-settings .stat-icon-sm {
-        width: 36px;
-        height: 36px;
-        font-size: 1rem;
+    #view-settings .settings-grid {
+        grid-template-columns: 1fr !important;
     }
-    
-    #view-settings .glass-panel {
+    #view-settings .settings-card {
         padding: 1rem !important;
     }
-    
     #view-settings .d-flex.gap-3.flex-wrap {
         flex-direction: column;
         align-items: stretch;
     }
-    
     #view-settings .d-flex.gap-3.flex-wrap .btn {
         width: 100%;
         text-align: center;
     }
 }
 
-/* Print Styles */
+/* ============================================================
+   PRINT STYLES
+   ============================================================ */
 @media print {
     .no-print {
         display: none !important;
