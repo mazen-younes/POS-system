@@ -3,6 +3,7 @@
 // ENHANCED WITH PURCHASES, NET PROFIT, CASH PAYMENT
 // FIXED: Sidebar toggle, Cash payment, Dashboard stats, Order payment
 // ADDED: Theme color picker with full website application
+// IMPROVED: Export functions for Reports, Purchases, Dashboard
 // ==========================================
 
 // Safe LocalStorage Wrappers
@@ -210,6 +211,14 @@ function closeSidebar() {
 
 // --- Setup Sidebar Event Listeners ---
 function setupSidebar() {
+    // Create overlay if it doesn't exist
+    if (!document.getElementById('sidebarOverlay')) {
+        const overlay = document.createElement('div');
+        overlay.id = 'sidebarOverlay';
+        overlay.className = 'sidebar-overlay';
+        document.body.appendChild(overlay);
+    }
+    
     // Desktop toggle
     const toggleBtn = document.getElementById('sidebarToggle');
     if (toggleBtn) {
@@ -956,8 +965,381 @@ function loadSettings() {
     }
 }
 
-// --- Export Reports ---
-function exportSalesReport() {
+// ============================================================
+// ENHANCED EXPORT FUNCTIONS
+// ============================================================
+
+// --- Export Dashboard Report (Excel) ---
+window.exportDashboardReport = function() {
+    try {
+        const now = new Date();
+        const dateStr = now.toISOString().split('T')[0];
+        const today = dateStr;
+        
+        // Get today's data
+        const todayOrders = ordersList.filter(o => o.dateStr === today && o.status && o.status.includes('Paid'));
+        const todayPurchases = getTodayPurchases();
+        const totalRevenue = todayOrders.reduce((sum, o) => sum + (o.total || 0), 0);
+        const totalPurchases = calculateTotalPurchases(todayPurchases);
+        const netProfit = totalRevenue - totalPurchases;
+        
+        const wb = XLSX.utils.book_new();
+        
+        // Summary Sheet
+        const summaryData = [
+            ['OLIVIA COFFEE LOUNGE - DASHBOARD REPORT'],
+            [''],
+            ['Report Generated:', now.toLocaleString()],
+            ['Date:', today],
+            [''],
+            ['DAILY SUMMARY'],
+            ['Metric', 'Value (USD)', 'Value (LBP)'],
+            ['Total Revenue', totalRevenue.toFixed(2), (totalRevenue * usdToLbpRate).toLocaleString()],
+            ['Total Orders', todayOrders.length, ''],
+            ['Total Purchases', totalPurchases.toFixed(2), (totalPurchases * usdToLbpRate).toLocaleString()],
+            ['Net Profit', netProfit.toFixed(2), (netProfit * usdToLbpRate).toLocaleString()],
+            ['Profit Margin', totalRevenue > 0 ? ((netProfit / totalRevenue) * 100).toFixed(1) + '%' : '0%', ''],
+            [''],
+            ['Exchange Rate:', `1 USD = ${usdToLbpRate.toLocaleString()} LBP`]
+        ];
+        const wsSummary = XLSX.utils.aoa_to_sheet(summaryData);
+        wsSummary['!cols'] = [{ wch: 25 }, { wch: 20 }, { wch: 25 }];
+        XLSX.utils.book_append_sheet(wb, wsSummary, 'Dashboard');
+        
+        // Today's Orders
+        if (todayOrders.length > 0) {
+            const ordersData = [
+                ['Time', 'Type', 'Table', 'Items', 'Total (USD)', 'Status']
+            ];
+            todayOrders.forEach(o => {
+                const itemCount = o.items ? o.items.reduce((sum, item) => sum + (item.quantity || 1), 0) : 0;
+                ordersData.push([
+                    o.timeStr || '',
+                    o.type || 'Dine In',
+                    'Table ' + (o.table || '1'),
+                    itemCount,
+                    (o.total || 0).toFixed(2),
+                    o.status || ''
+                ]);
+            });
+            const wsOrders = XLSX.utils.aoa_to_sheet(ordersData);
+            wsOrders['!cols'] = [{ wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 15 }];
+            XLSX.utils.book_append_sheet(wb, wsOrders, 'Today\'s Orders');
+        }
+        
+        // Today's Purchases
+        if (todayPurchases.length > 0) {
+            const purchasesData = [
+                ['Time', 'Supplier', 'Item', 'Category', 'Qty', 'Unit Price', 'Total (USD)']
+            ];
+            todayPurchases.forEach(p => {
+                purchasesData.push([
+                    p.date || '',
+                    p.supplier || '',
+                    p.item || '',
+                    p.category || '',
+                    p.qty || 0,
+                    (p.unitPrice || 0).toFixed(2),
+                    (p.total || 0).toFixed(2)
+                ]);
+            });
+            const wsPurchases = XLSX.utils.aoa_to_sheet(purchasesData);
+            wsPurchases['!cols'] = [{ wch: 14 }, { wch: 20 }, { wch: 20 }, { wch: 18 }, { wch: 10 }, { wch: 14 }, { wch: 14 }];
+            XLSX.utils.book_append_sheet(wb, wsPurchases, 'Today\'s Purchases');
+        }
+        
+        const filename = `OLIVIA_Dashboard_${dateStr}.xlsx`;
+        XLSX.writeFile(wb, filename);
+        showCustomAlert('Export Successful', `✅ Dashboard report exported as "${filename}"`);
+        
+    } catch (error) {
+        console.error('Export error:', error);
+        showCustomAlert('Export Error', 'Failed to export dashboard: ' + error.message);
+    }
+}
+
+// --- Export Full Report (Excel) ---
+window.exportExcelReport = function() {
+    try {
+        const now = new Date();
+        const dateStr = now.toISOString().split('T')[0];
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        
+        // Filter paid orders based on current report filter
+        let filteredOrders = ordersList.filter(o => o.status && o.status.includes('Paid'));
+        let filteredPurchases = [...purchasesList];
+        
+        // Apply filter
+        if (currentReportFilter === 'today') {
+            const todayStr = now.toISOString().split('T')[0];
+            filteredOrders = filteredOrders.filter(o => o.dateStr === todayStr);
+            filteredPurchases = filteredPurchases.filter(p => p.date === todayStr);
+        } else if (currentReportFilter === 'week') {
+            const weekAgo = new Date(now);
+            weekAgo.setDate(weekAgo.getDate() - 7);
+            const weekAgoStr = weekAgo.toISOString().split('T')[0];
+            filteredOrders = filteredOrders.filter(o => o.dateStr >= weekAgoStr);
+            filteredPurchases = filteredPurchases.filter(p => p.date >= weekAgoStr);
+        } else if (currentReportFilter === 'month') {
+            const monthAgo = new Date(now);
+            monthAgo.setMonth(monthAgo.getMonth() - 1);
+            const monthAgoStr = monthAgo.toISOString().split('T')[0];
+            filteredOrders = filteredOrders.filter(o => o.dateStr >= monthAgoStr);
+            filteredPurchases = filteredPurchases.filter(p => p.date >= monthAgoStr);
+        } else if (currentReportFilter === 'custom') {
+            // Handle custom range
+            const startDate = document.getElementById('reportStartDate')?.value;
+            const endDate = document.getElementById('reportEndDate')?.value;
+            if (startDate && endDate) {
+                filteredOrders = filteredOrders.filter(o => o.dateStr >= startDate && o.dateStr <= endDate);
+                filteredPurchases = filteredPurchases.filter(p => p.date >= startDate && p.date <= endDate);
+            }
+        }
+        
+        // Calculate totals
+        const totalRevenue = filteredOrders.reduce((sum, o) => sum + (o.total || 0), 0);
+        const totalPurchases = calculateTotalPurchases(filteredPurchases);
+        const netProfit = totalRevenue - totalPurchases;
+        
+        const wb = XLSX.utils.book_new();
+        
+        // 1. Summary Sheet
+        const summaryData = [
+            ['OLIVIA COFFEE LOUNGE - FULL REPORT'],
+            [''],
+            ['Report Generated:', now.toLocaleString()],
+            ['Filter:', currentReportFilter.toUpperCase()],
+            [''],
+            ['SUMMARY STATISTICS'],
+            ['Metric', 'Value (USD)', 'Value (LBP)'],
+            ['Total Revenue', totalRevenue.toFixed(2), (totalRevenue * usdToLbpRate).toLocaleString()],
+            ['Total Orders', filteredOrders.length, ''],
+            ['Total Purchases', totalPurchases.toFixed(2), (totalPurchases * usdToLbpRate).toLocaleString()],
+            ['Net Profit', netProfit.toFixed(2), (netProfit * usdToLbpRate).toLocaleString()],
+            ['Profit Margin', totalRevenue > 0 ? ((netProfit / totalRevenue) * 100).toFixed(1) + '%' : '0%', ''],
+            [''],
+            ['Exchange Rate:', `1 USD = ${usdToLbpRate.toLocaleString()} LBP`]
+        ];
+        const wsSummary = XLSX.utils.aoa_to_sheet(summaryData);
+        wsSummary['!cols'] = [{ wch: 25 }, { wch: 20 }, { wch: 25 }];
+        XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
+        
+        // 2. Orders Sheet
+        if (filteredOrders.length > 0) {
+            const ordersData = [
+                ['Order ID', 'Date', 'Time', 'Type', 'Table', 'Status', 'Items Count', 'Total (USD)', 'Total (LBP)']
+            ];
+            filteredOrders.forEach(o => {
+                const itemCount = o.items ? o.items.reduce((sum, item) => sum + (item.quantity || 1), 0) : 0;
+                ordersData.push([
+                    '#' + o.id.toString().padStart(3, '0'),
+                    o.dateStr || '',
+                    o.timeStr || '',
+                    o.type || 'Dine In',
+                    'Table ' + (o.table || '1'),
+                    o.status || '',
+                    itemCount,
+                    (o.total || 0).toFixed(2),
+                    ((o.total || 0) * usdToLbpRate).toLocaleString()
+                ]);
+            });
+            const wsOrders = XLSX.utils.aoa_to_sheet(ordersData);
+            wsOrders['!cols'] = [{ wch: 12 }, { wch: 14 }, { wch: 10 }, { wch: 12 }, { wch: 10 }, { wch: 15 }, { wch: 12 }, { wch: 14 }, { wch: 20 }];
+            XLSX.utils.book_append_sheet(wb, wsOrders, 'Orders');
+        }
+        
+        // 3. Order Details Sheet
+        if (filteredOrders.length > 0) {
+            const detailsData = [
+                ['Order ID', 'Item Name', 'Quantity', 'Price (USD)', 'Item Total (USD)', 'Item Total (LBP)']
+            ];
+            filteredOrders.forEach(o => {
+                if (o.items) {
+                    o.items.forEach(item => {
+                        const itemPrice = item.isUSD ? item.price : (item.price / usdToLbpRate);
+                        const itemTotal = itemPrice * (item.quantity || 1);
+                        detailsData.push([
+                            '#' + o.id.toString().padStart(3, '0'),
+                            item.name || 'Unknown',
+                            item.quantity || 1,
+                            itemPrice.toFixed(2),
+                            itemTotal.toFixed(2),
+                            (itemTotal * usdToLbpRate).toLocaleString()
+                        ]);
+                    });
+                }
+            });
+            if (detailsData.length > 1) {
+                const wsDetails = XLSX.utils.aoa_to_sheet(detailsData);
+                wsDetails['!cols'] = [{ wch: 12 }, { wch: 30 }, { wch: 10 }, { wch: 14 }, { wch: 18 }, { wch: 20 }];
+                XLSX.utils.book_append_sheet(wb, wsDetails, 'Order Items');
+            }
+        }
+        
+        // 4. Purchases Sheet
+        if (filteredPurchases.length > 0) {
+            const purchasesData = [
+                ['Date', 'Supplier', 'Item', 'Category', 'Quantity', 'Unit Price (USD)', 'Total (USD)', 'Total (LBP)', 'Notes']
+            ];
+            filteredPurchases.forEach(p => {
+                purchasesData.push([
+                    p.date || '',
+                    p.supplier || '',
+                    p.item || '',
+                    p.category || '',
+                    p.qty || 0,
+                    (p.unitPrice || 0).toFixed(2),
+                    (p.total || 0).toFixed(2),
+                    ((p.total || 0) * usdToLbpRate).toLocaleString(),
+                    p.notes || ''
+                ]);
+            });
+            const wsPurchases = XLSX.utils.aoa_to_sheet(purchasesData);
+            wsPurchases['!cols'] = [{ wch: 14 }, { wch: 20 }, { wch: 20 }, { wch: 18 }, { wch: 10 }, { wch: 16 }, { wch: 14 }, { wch: 20 }, { wch: 25 }];
+            XLSX.utils.book_append_sheet(wb, wsPurchases, 'Purchases');
+        }
+        
+        // 5. Category Sales Sheet
+        const categoryData = [
+            ['Category', 'Revenue (USD)', 'Revenue (LBP)', 'Percentage of Total']
+        ];
+        let categoryRevenue = {};
+        filteredOrders.forEach(o => {
+            if (o.items) {
+                o.items.forEach(item => {
+                    const cat = menuData.find(c => c.items && c.items.some(i => i.id === item.id || (i.name === item.name && i.price === item.price)));
+                    if (cat) {
+                        if (!categoryRevenue[cat.category]) categoryRevenue[cat.category] = 0;
+                        const itemPrice = item.isUSD ? item.price : (item.price / usdToLbpRate);
+                        categoryRevenue[cat.category] += itemPrice * (item.quantity || 1);
+                    }
+                });
+            }
+        });
+        Object.entries(categoryRevenue).sort((a, b) => b[1] - a[1]).forEach(([cat, rev]) => {
+            const percentage = totalRevenue > 0 ? ((rev / totalRevenue) * 100).toFixed(1) : 0;
+            categoryData.push([
+                cat,
+                rev.toFixed(2),
+                (rev * usdToLbpRate).toLocaleString(),
+                percentage + '%'
+            ]);
+        });
+        if (categoryData.length > 1) {
+            const wsCategory = XLSX.utils.aoa_to_sheet(categoryData);
+            wsCategory['!cols'] = [{ wch: 25 }, { wch: 18 }, { wch: 20 }, { wch: 20 }];
+            XLSX.utils.book_append_sheet(wb, wsCategory, 'Category Revenue');
+        }
+        
+        // Generate filename
+        const filename = `OLIVIA_Report_${dateStr}_${currentReportFilter}.xlsx`;
+        
+        // Save
+        XLSX.writeFile(wb, filename);
+        showCustomAlert('Export Successful', `✅ Full report exported as "${filename}"\n📊 ${filteredOrders.length} orders, ${filteredPurchases.length} purchases`);
+        
+    } catch (error) {
+        console.error('Export error:', error);
+        showCustomAlert('Export Error', 'Failed to export report: ' + error.message);
+    }
+}
+
+// --- Export Purchases (Excel) ---
+window.exportExcelPurchases = function() {
+    try {
+        const now = new Date();
+        const dateStr = now.toISOString().split('T')[0];
+        
+        if (purchasesList.length === 0) {
+            showCustomAlert('No Data', 'No purchases to export.');
+            return;
+        }
+        
+        const wb = XLSX.utils.book_new();
+        
+        // Summary Sheet
+        const totalPurchases = calculateTotalPurchases(purchasesList);
+        const monthPurchases = getMonthPurchases();
+        const todayPurchases = getTodayPurchases();
+        
+        const summaryData = [
+            ['OLIVIA COFFEE LOUNGE - PURCHASES REPORT'],
+            [''],
+            ['Report Generated:', now.toLocaleString()],
+            [''],
+            ['SUMMARY'],
+            ['Metric', 'Value (USD)', 'Value (LBP)'],
+            ['Total Purchases', totalPurchases.toFixed(2), (totalPurchases * usdToLbpRate).toLocaleString()],
+            ['This Month', calculateTotalPurchases(monthPurchases).toFixed(2), (calculateTotalPurchases(monthPurchases) * usdToLbpRate).toLocaleString()],
+            ['Today', calculateTotalPurchases(todayPurchases).toFixed(2), (calculateTotalPurchases(todayPurchases) * usdToLbpRate).toLocaleString()],
+            ['Total Items', purchasesList.length, ''],
+            [''],
+            ['Exchange Rate:', `1 USD = ${usdToLbpRate.toLocaleString()} LBP`]
+        ];
+        const wsSummary = XLSX.utils.aoa_to_sheet(summaryData);
+        wsSummary['!cols'] = [{ wch: 25 }, { wch: 20 }, { wch: 25 }];
+        XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
+        
+        // Purchases Data Sheet
+        const purchasesData = [
+            ['Date', 'Supplier', 'Item', 'Category', 'Quantity', 'Unit Price (USD)', 'Total (USD)', 'Total (LBP)', 'Notes']
+        ];
+        const sorted = [...purchasesList].sort((a, b) => b.date.localeCompare(a.date) || b.timestamp - a.timestamp);
+        sorted.forEach(p => {
+            purchasesData.push([
+                p.date || '',
+                p.supplier || '',
+                p.item || '',
+                p.category || '',
+                p.qty || 0,
+                (p.unitPrice || 0).toFixed(2),
+                (p.total || 0).toFixed(2),
+                ((p.total || 0) * usdToLbpRate).toLocaleString(),
+                p.notes || ''
+            ]);
+        });
+        const wsPurchases = XLSX.utils.aoa_to_sheet(purchasesData);
+        wsPurchases['!cols'] = [{ wch: 14 }, { wch: 20 }, { wch: 20 }, { wch: 18 }, { wch: 10 }, { wch: 16 }, { wch: 14 }, { wch: 20 }, { wch: 25 }];
+        XLSX.utils.book_append_sheet(wb, wsPurchases, 'All Purchases');
+        
+        // Category Breakdown
+        const catBreakdown = [
+            ['Category', 'Total Spent (USD)', 'Total Spent (LBP)', 'Items Count']
+        ];
+        let categoryTotals = {};
+        let categoryCounts = {};
+        purchasesList.forEach(p => {
+            if (!categoryTotals[p.category]) categoryTotals[p.category] = 0;
+            if (!categoryCounts[p.category]) categoryCounts[p.category] = 0;
+            categoryTotals[p.category] += p.total || 0;
+            categoryCounts[p.category] += 1;
+        });
+        Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]).forEach(([cat, total]) => {
+            catBreakdown.push([
+                cat,
+                total.toFixed(2),
+                (total * usdToLbpRate).toLocaleString(),
+                categoryCounts[cat] || 0
+            ]);
+        });
+        if (catBreakdown.length > 1) {
+            const wsCat = XLSX.utils.aoa_to_sheet(catBreakdown);
+            wsCat['!cols'] = [{ wch: 25 }, { wch: 18 }, { wch: 20 }, { wch: 15 }];
+            XLSX.utils.book_append_sheet(wb, wsCat, 'Category Breakdown');
+        }
+        
+        const filename = `OLIVIA_Purchases_${dateStr}.xlsx`;
+        XLSX.writeFile(wb, filename);
+        showCustomAlert('Export Successful', `✅ Purchases report exported as "${filename}"\n📦 ${purchasesList.length} purchases`);
+        
+    } catch (error) {
+        console.error('Export error:', error);
+        showCustomAlert('Export Error', 'Failed to export purchases: ' + error.message);
+    }
+}
+
+// --- Export Sales Report (TXT) ---
+window.exportSalesReport = function() {
     const today = new Date().toISOString().split('T')[0];
     let data = 'OLIVIA COFFEE - Sales Report\n';
     data += '='.repeat(50) + '\n';
@@ -1003,7 +1385,8 @@ function exportSalesReport() {
     showCustomAlert('Export', 'Sales report exported successfully!');
 }
 
-function exportPurchasesReport() {
+// --- Export Purchases Report (TXT) ---
+window.exportPurchasesReport = function() {
     const today = new Date().toISOString().split('T')[0];
     let data = 'OLIVIA COFFEE - Purchases Report\n';
     data += '='.repeat(50) + '\n';
@@ -1337,7 +1720,7 @@ function setupEventListeners() {
     // Load saved receipt settings
     loadReceiptSettings();
 
-    // Cash payment real-time calculation - ENHANCED
+    // Cash payment real-time calculation
     const cashReceived = document.getElementById('cashReceived');
     if (cashReceived) {
         cashReceived.addEventListener('input', function() {
@@ -1417,7 +1800,7 @@ function calculatePurchaseTotal() {
 }
 
 // ==========================================
-// CASH PAYMENT FUNCTIONS - FULLY ENHANCED
+// CASH PAYMENT FUNCTIONS
 // ==========================================
 
 // --- Open Cash Payment Modal for Cart ---
@@ -1472,7 +1855,7 @@ function openOrderPaymentModal(order) {
         total: total,
         totalLBP: total * usdToLbpRate,
         orderType: order.type || 'Dine In',
-        isOrderPayment: true // Flag to indicate this is for an existing order
+        isOrderPayment: true
     };
     
     // Set the total amount
@@ -1531,7 +1914,7 @@ function calculateCashChange() {
     }
 }
 
-// --- Confirm Cash Payment - Handles both cart and order payments ---
+// --- Confirm Cash Payment ---
 function confirmCashPayment() {
     if (!pendingCashPayment) {
         showCustomAlert("Error", "Payment data not found. Please try again.");
@@ -1550,9 +1933,7 @@ function confirmCashPayment() {
     
     const change = received - total;
     
-    // Check if this is for an existing order or a new cart order
     if (pendingCashPayment.isOrderPayment) {
-        // This is for an existing order
         const orderId = pendingCashPayment.orderId;
         const order = ordersList.find(o => o.id === orderId);
         
@@ -1561,17 +1942,14 @@ function confirmCashPayment() {
             return;
         }
         
-        // Update the order status
         order.status = 'Paid (Cash)';
         order.cashReceived = received;
         order.cashChange = change;
         
         safeSetItem('olivia_orders', JSON.stringify(ordersList));
         
-        // Show receipt with change info
         showReceiptWithChange(order.items, order.id, order.table, total, received, change, true);
         
-        // Show change alert
         if (change > 0) {
             showCustomAlert("Payment Complete", 
                 `✅ Payment successful for Order #${order.id.toString().padStart(3, '0')}!\n\n` +
@@ -1586,7 +1964,6 @@ function confirmCashPayment() {
             );
         }
         
-        // Update UI
         renderOrdersTable();
         renderTableMenu();
         updateActiveOrdersBadge();
@@ -1594,7 +1971,6 @@ function confirmCashPayment() {
         updateSettingsInfo();
         
     } else {
-        // This is for a new cart order
         const btnDineIn = document.getElementById('btnDineIn');
         const orderType = (btnDineIn && btnDineIn.classList.contains('active')) ? 'Dine In' : 'Take Away';
         
@@ -1615,10 +1991,8 @@ function confirmCashPayment() {
         ordersList.push(newOrder);
         safeSetItem('olivia_orders', JSON.stringify(ordersList));
         
-        // Show receipt with change info
         showReceiptWithChange(cart, orderCounter, currentTable, total, received, change, true);
         
-        // Show change alert
         if (change > 0) {
             showCustomAlert("Payment Complete", 
                 `✅ Payment successful!\n\n` +
@@ -1633,7 +2007,6 @@ function confirmCashPayment() {
             );
         }
         
-        // Clear cart and update UI
         cart = [];
         saveCart();
         updateCartUI();
@@ -1648,12 +2021,11 @@ function confirmCashPayment() {
         updateSettingsInfo();
     }
     
-    // Close modal
     if (cashPaymentModal) cashPaymentModal.hide();
     pendingCashPayment = null;
 }
 
-// --- Mark Order as Paid - ENHANCED with payment modal ---
+// --- Mark Order as Paid ---
 window.markOrderAsPaid = function(orderId) {
     const order = ordersList.find(o => o.id === orderId);
     if(!order) { 
@@ -1666,7 +2038,6 @@ window.markOrderAsPaid = function(orderId) {
         return;
     }
     
-    // Open payment modal for this order
     openOrderPaymentModal(order);
 }
 
@@ -2863,7 +3234,6 @@ function renderOrdersTable() {
         const isPaid = order.status && order.status.includes('Paid');
         const isHold = order.status === 'Hold' || order.status === 'Unpaid';
         
-        // Only show Pay button for Hold/Unpaid orders
         const payBtn = isHold ? 
             `<button class="btn btn-sm btn-success me-1" onclick="markOrderAsPaid(${order.id})" title="Pay Order">
                 <i class="bi bi-cash"></i> Pay
@@ -3557,8 +3927,6 @@ function updateDashboardStats() {
     const dashSalesCount = document.getElementById('dashSalesCount');
     const dashTotalOrders = document.getElementById('dashTotalOrders');
     const dashTotalItems = document.getElementById('dashTotalItems');
-    const dashUnpaidOrders = document.getElementById('dashUnpaidOrders');
-    const dashActiveOrders = document.getElementById('dashActiveOrders');
     const dashTotalPurchases = document.getElementById('dashTotalPurchases');
     const dashPurchasesCount = document.getElementById('dashPurchasesCount');
     const dashNetProfit = document.getElementById('dashNetProfit');
@@ -3568,8 +3936,6 @@ function updateDashboardStats() {
     if (dashSalesCount) dashSalesCount.innerText = `${todayOrdersCount} orders`;
     if (dashTotalOrders) dashTotalOrders.innerText = todayOrdersCount;
     if (dashTotalItems) dashTotalItems.innerText = totalItemsToday;
-    if (dashUnpaidOrders) dashUnpaidOrders.innerText = heldOrdersCount;
-    if (dashActiveOrders) dashActiveOrders.innerText = activeOrders;
     if (dashTotalPurchases) dashTotalPurchases.innerText = '$' + todayPurchasesTotal.toFixed(2);
     if (dashPurchasesCount) dashPurchasesCount.innerText = `${todayPurchasesCount} purchases`;
     if (dashNetProfit) dashNetProfit.innerText = '$' + netProfit.toFixed(2);

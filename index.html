@@ -107,6 +107,9 @@
             </div>
         </nav>
 
+        <!-- Sidebar Overlay for mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
         <!-- ============================================================
         CONTENT WRAPPER
         ============================================================ -->
@@ -332,7 +335,7 @@
                                     <i class="bi bi-graph-up"></i>
                                     Analytics
                                 </button>
-                                <button class="btn btn-outline-olive rounded-pill btn-sm" onclick="exportSalesReport()">
+                                <button class="btn btn-outline-olive rounded-pill btn-sm" onclick="exportDashboardReport()">
                                     <i class="bi bi-download"></i>
                                     Export Report
                                 </button>
@@ -864,7 +867,7 @@
             </div>
 
             <!-- ============================================================
-            VIEW: SETTINGS — REDESIGNED with FULL SCREEN
+            VIEW: SETTINGS
             ============================================================ -->
             <div id="view-settings" class="view-section w-100 h-100 p-4 d-none flex-column fade-in">
 
