@@ -310,7 +310,7 @@
                     </div>
                 </div>
 
-                <!-- Quick Actions -->
+                <!-- Quick Actions with Export Button -->
                 <div class="row g-3 mt-3">
                     <div class="col-12">
                         <div class="glass-panel rounded-4 p-3">
@@ -335,8 +335,8 @@
                                     <i class="bi bi-graph-up"></i>
                                     Analytics
                                 </button>
-                                <button class="btn btn-outline-olive rounded-pill btn-sm" onclick="exportDashboardReport()">
-                                    <i class="bi bi-download"></i>
+                                <button class="btn btn-olive rounded-pill btn-sm fw-bold px-3 shadow-sm" onclick="exportDashboardReport()">
+                                    <i class="bi bi-file-earmark-excel me-1"></i>
                                     Export Report
                                 </button>
                             </div>
@@ -507,7 +507,7 @@
             </div>
 
             <!-- ============================================================
-            VIEW: PURCHASES
+            VIEW: PURCHASES (UPDATED WITH FILTERS)
             ============================================================ -->
             <div id="view-purchases" class="view-section w-100 h-100 p-4 d-none flex-column fade-in">
 
@@ -555,7 +555,39 @@
                     </div>
                 </div>
 
-                <!-- Search Bar -->
+                <!-- Filters -->
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 flex-shrink-0">
+                    <div class="d-flex gap-2 flex-wrap align-items-center">
+                        <label class="fw-bold small me-1">Filter:</label>
+                        <button class="btn btn-sm btn-outline-olive rounded-pill purchase-filter active" data-filter="today">Today</button>
+                        <button class="btn btn-sm btn-outline-olive rounded-pill purchase-filter" data-filter="week">This Week</button>
+                        <button class="btn btn-sm btn-outline-olive rounded-pill purchase-filter" data-filter="month">This Month</button>
+                        <button class="btn btn-sm btn-outline-olive rounded-pill purchase-filter" data-filter="all">All Time</button>
+                        <button class="btn btn-sm btn-outline-olive rounded-pill purchase-filter" data-filter="custom">Custom</button>
+                    </div>
+                </div>
+
+                <!-- Custom Date Range -->
+                <div id="purchaseCustomDateRange" class="glass-panel rounded-4 p-3 mb-3 d-none flex-shrink-0">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Start Date</label>
+                            <input type="date" class="form-control rounded-3 glass-input" id="purchaseStartDate" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">End Date</label>
+                            <input type="date" class="form-control rounded-3 glass-input" id="purchaseEndDate" />
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-olive w-100 rounded-pill fw-bold" id="btnApplyPurchaseRange">
+                                <i class="bi bi-check-circle"></i>
+                                Apply Range
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Bar & Export -->
                 <div class="search-bar-container d-flex align-items-center mb-3 flex-wrap gap-2">
                     <div class="search-bar position-relative flex-grow-1" style="max-width: 400px;">
                         <i class="bi bi-search position-absolute search-icon" style="left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
@@ -565,8 +597,8 @@
                         <i class="bi bi-x-circle"></i>
                         Clear
                     </button>
-                    <button class="btn btn-outline-olive rounded-pill btn-sm" onclick="exportPurchasesReport()">
-                        <i class="bi bi-download"></i>
+                    <button class="btn btn-olive rounded-pill btn-sm fw-bold px-3 shadow-sm" onclick="exportPurchasesReport()">
+                        <i class="bi bi-file-earmark-excel me-1"></i>
                         Export
                     </button>
                 </div>
@@ -598,7 +630,7 @@
             </div>
 
             <!-- ============================================================
-            VIEW: REPORTS
+            VIEW: REPORTS (ANALYTICS)
             ============================================================ -->
             <div id="view-reports" class="view-section w-100 h-100 p-4 d-none flex-column fade-in">
                 <div class="reports-scroll-container overflow-auto flex-grow-1 custom-scrollbar">
@@ -756,30 +788,18 @@
                         </div>
                     </div>
 
-                    <!-- Export Buttons -->
+                    <!-- Export Button -->
                     <div class="row g-3 mb-4 flex-shrink-0">
                         <div class="col-12">
                             <div class="glass-panel rounded-4 p-3">
-                                <h6 class="fw-bold mb-3">
-                                    <i class="bi bi-download text-olive me-2"></i>
-                                    Export Reports
-                                </h6>
-                                <div class="d-flex flex-wrap gap-2">
-                                    <button class="btn btn-success rounded-pill btn-sm fw-bold" onclick="exportExcelReport()">
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <h6 class="fw-bold m-0">
+                                        <i class="bi bi-download text-olive me-2"></i>
+                                        Export Analytics Report
+                                    </h6>
+                                    <button class="btn btn-olive rounded-pill btn-sm fw-bold px-3 shadow-sm" onclick="exportAnalyticsReport()">
                                         <i class="bi bi-file-earmark-excel me-1"></i>
-                                        Export Full Report (Excel)
-                                    </button>
-                                    <button class="btn btn-info rounded-pill btn-sm fw-bold" onclick="exportExcelPurchases()">
-                                        <i class="bi bi-file-earmark-excel me-1"></i>
-                                        Export Purchases (Excel)
-                                    </button>
-                                    <button class="btn btn-primary rounded-pill btn-sm fw-bold" onclick="exportSalesReport()">
-                                        <i class="bi bi-file-earmark-text me-1"></i>
-                                        Export Sales (TXT)
-                                    </button>
-                                    <button class="btn btn-warning rounded-pill btn-sm fw-bold" onclick="exportPurchasesReport()">
-                                        <i class="bi bi-file-earmark-text me-1"></i>
-                                        Export Purchases (TXT)
+                                        Export
                                     </button>
                                 </div>
                             </div>
